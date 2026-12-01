@@ -156,6 +156,8 @@ function updateDirectory(){
  if(!state.modal&&state.logged&&['home','profile-in','new-invite'].includes(state.screen))queueMicrotask(()=>window.INVITE_UI?.notifyRewards());
  const languageNote=$('#language-selection-note');
  if(languageNote)languageNote.hidden=state.modal!=='language';
+ const vipWallpaperNote=$('#vip-wallpaper-rule-note');
+ if(vipWallpaperNote)vipWallpaperNote.hidden=state.modal==='language'||!$('#screen .wp-v2-preview-body')||window.VIP_ACCESS?.getWallpaper().vip!==true;
  const framingNote=$('#wallpaper-framing-note');
  if(framingNote)framingNote.hidden=state.modal==='language'||!['new-wallpaper-custom','new-wallpaper-custom-result'].includes(state.screen);
  document.querySelectorAll('nav button').forEach(el=>el.classList.toggle('active',el.dataset.key===(state.modal||state.screen)));$('#scene-title').textContent=['ad-image','ad-video'].includes(state.screen)?(adPresentation==='rewarded'?'激励广告':'插页广告'):titles[state.modal||state.screen];}

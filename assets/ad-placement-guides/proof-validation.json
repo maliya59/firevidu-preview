@@ -189,17 +189,17 @@
     },
     {
       "key": "vip-wallpaper-experience",
-      "width": 278,
-      "height": 604,
-      "bytes": 9404,
-      "sha256": "25ab601ea4883eae70e145c9ab2ae5bed40e5c35c6c8f04c59999c675e96dca0"
+      "width": 376,
+      "height": 812,
+      "bytes": 40888,
+      "sha256": "8e2afcf252335089e6945229a0a6e48e9b559460143a1da1e35dc9b5e5031a46"
     },
     {
       "key": "vip-wallpaper-normal-unlock",
-      "width": 278,
-      "height": 604,
-      "bytes": 13284,
-      "sha256": "2be04c1604fdf1e9899dcae3f96177258e9f6165b44e39ef5ca153f97dcc06d6"
+      "width": 376,
+      "height": 812,
+      "bytes": 44429,
+      "sha256": "c9b2abc31baebbcb84fd86ecb931f0b84e039ca9cdc5f8a42e6a02f3c9c7d7bd"
     },
     {
       "key": "new-wallpaper-static",

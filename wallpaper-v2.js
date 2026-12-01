@@ -137,7 +137,12 @@ function renderPreview(root,resource,{history=false}={}){
  body.classList.add('wp-v2-preview-body');
  body.innerHTML=`<div class="wp-v2-effect" ${H('壁纸效果预览',resource.custom?'使用你上传的照片演示分层视差；正式客户端由算法拆分照片图层，本地不会伪造已完成真实3D拆分。':'预览当前壁纸。记录内可选择静态或原动态效果，广告规则按这张壁纸实际成功设置过的模式判断。')}></div>${history?`<h2 class="wp-v2-resource-title">${E(resource.title)}</h2><p class="wp-v2-history-time">上次使用：${E(modeName(store.records[resource.id].lastMode||resource.type))} · ${E(timeLabel(store.records[resource.id].lastAt))}</p>`:''}<div class="wp-v2-target-actions" role="group" aria-label="选择壁纸设置位置">${TARGETS.map(([key,label],index)=>`<button type="button" class="wp-v2-target-button${index===0?' wp-v2-target-primary':''}" data-wp-v2-target="${key}" ${H(label,'选择'+(key==='home'?'桌面壁纸':key==='lock'?'锁屏':'桌面壁纸和锁屏')+'作为本次设置位置。'+(resource.type==='static'?'随后按静态壁纸规则解锁。':'下一步主要选择保留'+(resource.type==='motion'?'3D':'视频')+'效果，也可通过底部小字改为静态壁纸。')+'仅系统设置成功后记录再次使用资格。')}>${E(label)}</button>`).join('')}</div>`;
  fillVisual(body.querySelector('.wp-v2-effect'),resource,{parallax:resource.type==='motion'});
- for(const button of body.querySelectorAll('[data-wp-v2-target]'))button.onclick=()=>{context().wallpaperTarget=button.dataset.wpV2Target;chooseMode(root,resource);};
+ for(const button of body.querySelectorAll('[data-wp-v2-target]'))button.onclick=()=>{
+  context().wallpaperTarget=button.dataset.wpV2Target;
+  const proceed=()=>chooseMode(root,resource);
+  if(!history&&window.VIP_ACCESS?.beforeWallpaper(resource.type,proceed))return;
+  proceed();
+ };
 }
 function renderScreen(screen,root){
  closeModeChoice(false);

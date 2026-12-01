@@ -8,7 +8,7 @@ const H=(title,description)=>`data-help-title="${E(title)}" data-help="${E(descr
 const copy=value=>JSON.parse(JSON.stringify(value));
 const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const day=(time=Date.now())=>new Date(time+330*60000).toISOString().slice(0,10);
-let flow=null,login=null,quotaFocus=null;
+let flow=null,login=null;
 let session={template:{id:'ordinary-image',type:'image',vip:false,title:''},templateAttempt:null,wallpaper:{id:'official',type:'static',vip:false,title:''}};
 try{const saved=JSON.parse(sessionStorage.getItem(SESSION)||'null');if(saved&&typeof saved==='object')session={...session,...saved};}catch{}
 
@@ -71,10 +71,10 @@ function cancelLogin(){
   if(typeof closeModal==='function')closeModal(false);
   if(typeof updateDirectory==='function')updateDirectory();if(typeof fit==='function')fit();
  }
- if(old.request.domain==='template'&&flow?.request===old.request)drawCurrent();
+ if(flow?.request===old.request)drawCurrent();
 }
 function cancelFlow(destination){
- const old=flow;if(!old)return;old.cancelled=true;flow=null;removeTemplateSheet();
+ const old=flow;if(!old)return;old.cancelled=true;flow=null;removeChoiceSheet();
  if(destination!==false&&state().screen!==old.request.origin)navigate(destination||old.request.origin,false);
  if(old.restoreFocus?.isConnected)old.restoreFocus.focus?.({preventScroll:true});
 }
@@ -85,37 +85,23 @@ function requestLogin(request,intent='trial'){
   if(login!==pending)return;
   clearLogin();
   if(!logged()||state().screen!==request.origin||!stillSelected(request))return;
-  if(request.domain==='template'&&flow?.request===request){if(isMember()){const active=flow;flow=null;removeTemplateSheet();if(active.request.kind==='create'){session.templateAttempt=null;saveSession();}request.proceed();}else if(intent==='member')openMembership(flow);else chooseTemplateTrial(flow);}else continueRequest(request);
+  if(flow?.request===request){if(isMember()){const active=flow;flow=null;removeChoiceSheet();if(active.request.kind==='create'){session.templateAttempt=null;saveSession();}request.proceed();}else if(intent==='member')openMembership(flow);else chooseTrial(flow);}else continueRequest(request);
  };
  login=pending;
- if(request.domain==='template')removeTemplateSheet();
+ removeChoiceSheet();
  if(window.NEW_UI?.context)window.NEW_UI.context.afterLogin=pending.resume;
  if(typeof openModal==='function')openModal('login');
  else{clearLogin();explain('请先使用Google登录。');}
 }
-function closeQuota(){
- document.querySelector('.vip-access-dialog-mask')?.remove();
- if(quotaFocus?.isConnected)quotaFocus.focus?.({preventScroll:true});quotaFocus=null;
-}
-function showQuota(origin=state().screen){
- if(state().screen===SCREEN)navigate(origin||'home',false);
- closeQuota();const host=document.querySelector('#screen');if(!host)return;
- quotaFocus=document.activeElement;
- const mask=document.createElement('div');mask.className='vip-access-dialog-mask';
- mask.innerHTML=`<section class="vip-access-dialog" role="dialog" aria-modal="true" aria-label="今日使用额度已用完"><h2 ${H('今日使用额度已用完','普通用户今日体验额度已经用完；未发起新任务，不会再播放体验广告。')}>今日使用额度已用完</h2><p>开通VIP后可继续使用。</p><div><button type="button" data-vip-access="quota-close" ${H('返回','关闭提示，保留当前预览。')}>返回</button><button type="button" class="vip-primary" data-vip-access="quota-member" ${H('开通VIP','进入会员套餐页面；本地演示不会发起真实付款。')}>开通VIP</button></div></section>`;
- host.appendChild(mask);
- mask.onclick=event=>{const action=event.target.closest('[data-vip-access]')?.dataset.vipAccess;if(event.target===mask||action==='quota-close')closeQuota();else if(action==='quota-member'){closeQuota();navigate('new-member',true);}};
- mask.querySelector('button')?.focus();
-}
-function removeTemplateSheet(){document.querySelector('.vip-template-choice-mask')?.remove();}
+function removeChoiceSheet(){document.querySelector('.vip-template-choice-mask')?.remove();}
 function openMembership(active){
  if(flow!==active||active.watching||active.launching)return;
  if(!logged()){requestLogin(active.request,'member');return;}
- active.returnPhase=active.phase;active.phase='member';removeTemplateSheet();navigate('new-member',true);
+ active.returnPhase=active.phase;active.phase='member';removeChoiceSheet();navigate('new-member',true);
 }
-function chooseTemplateTrial(active){
+function chooseTrial(active){
  if(flow!==active||active.watching||active.launching)return;
- if(isMember()){flow=null;removeTemplateSheet();if(active.request.kind==='create'){session.templateAttempt=null;saveSession();}active.request.proceed();return;}
+ if(isMember()){flow=null;removeChoiceSheet();if(active.request.kind==='create'){session.templateAttempt=null;saveSession();}active.request.proceed();return;}
  if(!logged()){requestLogin(active.request,'trial');return;}
  if(account(readStore()).count>=LIMIT){active.error='今日体验次数已用完，开通VIP后可继续使用。';drawCurrent();return;}
  active.phase='ads';watchAd(active);
@@ -123,22 +109,40 @@ function chooseTemplateTrial(active){
 function drawTemplateSheet(root){
  const active=flow;if(!active||active.request.domain!=='template'||!logged()||state().screen!==active.request.origin||state().modal||active.phase==='member')return;
  if(active.photos?.length&&!root.querySelector('.new-photo'))for(const photo of active.photos)root.append(photo.cloneNode(true));
- removeTemplateSheet();const full=logged()&&account(readStore()).count>=LIMIT,progress=active.phase==='ads';
+ removeChoiceSheet();const full=logged()&&account(readStore()).count>=LIMIT,progress=active.phase==='ads';
  const mask=document.createElement('div');mask.className='vip-template-choice-mask';mask.innerHTML=`<section class="vip-template-choice-sheet" role="dialog" aria-modal="true" aria-label="选择VIP模板使用方式"><header><h2 ${H('使用VIP模板','未开通VIP时，可选择开通VIP或观看额外两次激励广告体验本次。')}>使用VIP模板</h2><button type="button" data-vip-choice="close" aria-label="关闭VIP使用方式">×</button></header><p class="vip-template-choice-name" ${H('模板名称','这里对应本次选择的模板，原型用（模板名称）占位。')}>（模板名称）</p><p>开通VIP直接使用，或连续观看2条激励广告体验本次。</p>${progress?`<div class="vip-ad-progress" ${H('体验广告进度','完整看完两次额外激励广告后才开始本次体验，不能用券抵扣。')}><div aria-hidden="true">${[0,1].map(i=>`<i class="${active.completed>i?'done':''}"></i>`).join('')}</div><span>已完成 ${active.completed} / 2 次广告</span></div>`:''}${full?'<p class="vip-template-quota">今日体验次数已用完，开通VIP后可继续使用。</p>':''}${active.error?`<p class="vip-error" role="alert">${E(active.error)}</p>`:''}<button type="button" class="vip-primary" data-vip-choice="member" ${active.watching||active.launching?'disabled':''} ${H('开通VIP','进入会员中心选择套餐；已选模板和照片保留，未付款不改变权益。')}>开通VIP</button><button type="button" class="vip-template-trial" data-vip-choice="trial" ${full||active.watching||active.launching?'disabled':''} ${H('看广告体验本次','主动选择后才播放两次额外激励广告。完整解锁并实际发起任务才计一次体验；关闭弹窗不扣次。')}>${full?'今日体验次数已用完':active.launching?'正在进入…':active.watching?'广告播放中…':active.completed>=ADS?'重试进入':progress&&active.completed?'继续观看激励广告':'看广告体验本次'}</button><button type="button" class="vip-template-cancel" data-vip-choice="close">暂不使用</button></section>`;
- mask.onclick=event=>{event.stopPropagation();const action=event.target.closest('[data-vip-choice]')?.dataset.vipChoice;if(event.target===mask||action==='close')cancelFlow(false);else if(action==='member')openMembership(active);else if(action==='trial')chooseTemplateTrial(active);};
+ mountChoiceSheet(root,mask,active);
+}
+function drawWallpaperSheet(root,active){
+ removeChoiceSheet();
+ const full=account(readStore()).count>=LIMIT;
+ const busy=active.watching||active.launching;
+ const trialLabel=full?'今日免费体验（2/2）':busy?'正在解锁…':active.completed>=ADS?'重试解锁':'免费体验';
+ const mask=document.createElement('div');
+ mask.className='vip-template-choice-mask';
+ mask.innerHTML=`<section class="vip-template-choice-sheet vip-wallpaper-choice-sheet" role="dialog" aria-modal="true" aria-label="设置VIP壁纸">
+  <header><h2>设置VIP壁纸</h2><button type="button" data-vip-choice="close" aria-label="关闭VIP使用方式">×</button></header>
+  <p>${full?'今日VIP体验次数已用完，开通VIP后可继续设置。':'开通VIP即可使用，也可连续看完2条激励广告，解锁这张壁纸的本次体验资格。'}</p>
+  ${active.error&&!full?`<p class="vip-error" role="alert">${E(active.error)}</p>`:''}
+  <button type="button" class="vip-wallpaper-trial" data-vip-choice="trial" ${full||busy?'disabled':''}>${trialLabel}${full?'<small>明日可再体验</small>':''}</button>
+  <button type="button" class="vip-wallpaper-member" data-vip-choice="member" ${busy?'disabled':''}>开通VIP</button>
+  <button type="button" class="vip-template-cancel" data-vip-choice="close">暂不使用</button></section>`;
+ mountChoiceSheet(root,mask,active);
+}
+function mountChoiceSheet(root,mask,active){
+ mask.onclick=event=>{event.stopPropagation();const action=event.target.closest('[data-vip-choice]')?.dataset.vipChoice;if(event.target===mask||action==='close')cancelFlow(false);else if(action==='member')openMembership(active);else if(action==='trial')chooseTrial(active);};
  mask.onkeydown=event=>{if(event.key!=='Tab')return;const controls=[...mask.querySelectorAll('button:not(:disabled)')],first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}};
  root.append(mask);mask.querySelector('[data-vip-choice="member"]')?.focus({preventScroll:true});
 }
-function resumeTemplateMembership(active){
+function resumeMembership(active){
  if(flow!==active||active.request.domain!=='template'||!stillSelected(active.request))return;
  navigate(active.request.origin,false);
 }
 function experienceAdEnabled(domain){return !window.AD_CONFIG||window.AD_CONFIG.isEnabled(domain==='wallpaper'?'VIP壁纸体验激励广告':'VIP模板体验激励广告','regular');}
-function beginFlow(request,skipAds=false){
+function beginFlow(request){
  if(flow)cancelFlow(false);
- flow={id:uid(),request,completed:request.domain==='template'?0:skipAds?ADS:0,watching:false,launching:false,cancelled:false,error:'',phase:'choice',restoreFocus:document.activeElement,photos:request.domain==='template'?[...document.querySelectorAll('#screen .new-photo')].map(el=>el.cloneNode(true)):[]};
- if(request.domain==='template'){drawCurrent();return;}
- if(skipAds){finishTrialAds(flow);return;}registerScreen();navigate(SCREEN,false);
+ flow={id:uid(),request,completed:0,watching:false,launching:false,cancelled:false,error:'',phase:'choice',restoreFocus:document.activeElement,photos:request.domain==='template'?[...document.querySelectorAll('#screen .new-photo')].map(el=>el.cloneNode(true)):[]};
+ drawCurrent();
 }
 function continueRequest(request){
  if(!stillSelected(request))return;
@@ -148,9 +152,7 @@ function continueRequest(request){
  }
  if(request.kind!=='create'&&authorized(request)){request.proceed();return;}
  if(!logged()){requestLogin(request);return;}
- if(request.domain==='template'){beginFlow(request);return;}
- if(account(readStore()).count>=LIMIT){showQuota(request.origin);return;}
- beginFlow(request,!experienceAdEnabled(request.domain));
+ beginFlow(request);
 }
 function before(kind,domain,proceed,mode){
  if(typeof proceed!=='function')return false;
@@ -181,31 +183,44 @@ function commitLaunch(active){
  const request=active.request;
  if(!logged()){cancelFlow();requestLogin(request);return;}
  if(!currentMeta(request.domain).vip||isMember()){
-  flow=null;removeTemplateSheet();if(request.kind==='create'){session.templateAttempt=null;saveSession();}
+  flow=null;removeChoiceSheet();if(request.kind==='create'){session.templateAttempt=null;saveSession();}
   if(state().screen!==request.origin)navigate(request.origin,false);
   request.proceed();return;
  }
  const store=readStore(),row=account(store);
- if(row.count>=LIMIT){flow=null;removeTemplateSheet();if(state().screen!==request.origin)navigate(request.origin,false);showQuota(request.origin);return;}
+ if(request.domain==='wallpaper'&&authorized(request)){
+  flow=null;
+  if(state().screen!==request.origin)navigate(request.origin,false);
+  return;
+ }
+ if(row.count>=LIMIT){
+  active.phase='choice';
+  active.launching=false;
+  active.completed=0;
+  active.error='今日体验次数已用完，开通VIP后可继续使用。';
+  if(state().screen!==request.origin)navigate(request.origin,false);
+  drawCurrent();
+  return;
+ }
  const id='trial-'+uid(),grant={id,account:ACCOUNT,resourceId:request.meta.id,trial:true,mode:request.mode||request.meta.type,startedAt:Date.now(),day:row.day,failed:false};
  row.count++;
  if(request.domain==='template')row.templateGrants[id]=grant;else row.wallpaperGrants[request.meta.id]=grant;
  if(!writeStore(store)){
   active.launching=false;active.error='暂时无法保存体验状态，请重试。';
-  const retryPage=request.domain==='template'?request.origin:SCREEN;
+  const retryPage=request.origin;
   if(state().screen!==retryPage)navigate(retryPage,false);
   drawCurrent();return;
  }
  if(request.domain==='template'){session.templateAttempt=id;saveSession();}
- flow=null;removeTemplateSheet();
+ flow=null;removeChoiceSheet();
  try{
   // 先恢复原页面，后续制作和保存可沿用正常返回路径。
   if(state().screen!==request.origin)navigate(request.origin,false);
-  request.proceed(request.domain==='template'&&request.kind==='create'?{skipInterstitial:true}:undefined);
+  if(request.domain==='template')request.proceed(request.kind==='create'?{skipInterstitial:true}:undefined);
  }
  catch{
   rollbackLaunch(id,request.domain,request.meta.id,grant.day);
-  flow=active;active.launching=false;active.error='暂时无法开始体验，请重试。';if(request.domain==='template')navigate(request.origin,false);else navigate(SCREEN,false);
+  flow=active;active.launching=false;active.error='暂时无法开始体验，请重试。';navigate(request.origin,false);
  }
 }
 async function launch(active){
@@ -222,7 +237,7 @@ async function launch(active){
 }
 function finishTrialAds(active){
  const {request}=active;
- const placement=request.domain==='wallpaper'?'vip-wallpaper-interstitial':request.kind==='create'?'image-create-interstitial':null;
+ const placement=request.domain==='template'&&request.kind==='create'?'image-create-interstitial':null;
  if(!placement||active.interstitialClosed||window.AD_CONFIG?.isEnabled(placement,'regular')===false){launch(active);return;}
  active.watching=true;
  playAd(()=>{
@@ -235,15 +250,14 @@ function finishTrialAds(active){
 function watchAd(active){
  if(flow!==active||active.watching||active.launching)return;
  if(!currentMeta(active.request.domain).vip||isMember()){
-  flow=null;removeTemplateSheet();if(state().screen!==active.request.origin)navigate(active.request.origin,false);continueRequest(active.request);return;
+  flow=null;removeChoiceSheet();if(state().screen!==active.request.origin)navigate(active.request.origin,false);continueRequest(active.request);return;
  }
- const isTemplate=active.request.domain==='template';
  if(!logged()){cancelFlow();requestLogin(active.request);return;}
  if(!experienceAdEnabled(active.request.domain))active.completed=ADS;
  if(active.completed>=ADS){finishTrialAds(active);return;}
  active.watching=true;active.error='';
- if(isTemplate)removeTemplateSheet();else drawCurrent();
- if(typeof playAd!=='function'){active.watching=false;active.error='广告暂时不可用，请稍后重试。';drawCurrent();return;}
+ removeChoiceSheet();
+ if(typeof playAd!=='function'){active.watching=false;active.error='广告暂时不可用，请稍后重试。';if(state().screen!==active.request.origin)navigate(active.request.origin,false);drawCurrent();return;}
  const trial={
   label:'激励广告 '+(active.completed+1)+' / '+ADS,
   autoAdvance:active.completed+1<ADS,
@@ -257,34 +271,38 @@ function watchAd(active){
   watchAd(active);
  },active.request.origin,'rewarded',trial);}catch{
   active.watching=false;active.error='广告暂时不可用，请稍后重试。';
-  const retryPage=isTemplate?active.request.origin:SCREEN;
+  const retryPage=active.request.origin;
   if(state().screen!==retryPage)navigate(retryPage,false);
   drawCurrent();
  }
 }
-function drawCurrent(){const root=document.querySelector('#screen');if(!root)return;if(flow?.request.domain==='template'){drawTemplateSheet(root);return;}if(state().screen===SCREEN)draw(root);}
+function drawCurrent(){
+ const root=document.querySelector('#screen'),active=flow;
+ if(!root||!active||!logged()||state().screen!==active.request.origin||state().modal||active.phase==='member')return;
+ if(active.request.domain==='wallpaper')drawWallpaperSheet(root,active);
+ else drawTemplateSheet(root);
+}
 function draw(root){
  const active=flow,meta=active?.request.meta;
  const title=meta?.title||(active?.request.domain==='wallpaper'?'VIP壁纸':'VIP模板');
  root.classList.add('vip-access');
- root.innerHTML=`<section class="vip-screen"><div class="vip-status-bar"><span>9:41</span><span aria-hidden="true">▂▄▆ ▰</span></div><header class="vip-header"><button type="button" data-vip-access="back" aria-label="返回" ${H('返回','退出本次尚未开始的体验，不扣除体验次数。')}>‹</button><h1 ${H('体验VIP功能','普通用户通过额外两次激励广告体验本次VIP内容，实际VIP可直接使用。')}>体验VIP功能</h1></header><main class="vip-body">${active?`<div class="vip-item-preview" ${H(title,'当前准备体验的VIP内容。体验资格只用于本次内容，不替代保存、去水印或设置壁纸的原有解锁规则。')}><span>VIP</span><strong>${E(title)}</strong></div><p class="vip-intro" ${H('体验方式','两次广告必须实际完成，不能使用通用券或去水印券代替。')}>连续观看2条激励广告。关闭随后出现的插页后，继续设置壁纸。</p><div class="vip-ad-progress" ${H('体验广告进度','完整看完两次激励广告后才开始本次体验；不能使用免广告券抵扣。')}><div aria-hidden="true">${[0,1].map(index=>`<i class="${active.completed>index?'done':''}"></i>`).join('')}</div><span>已完成 ${active.completed} / 2 次广告</span></div>${active.error?`<p class="vip-error" role="alert">${E(active.error)}</p>`:''}<button type="button" class="vip-primary vip-start" data-vip-access="watch" ${active.watching||active.launching?'disabled':''} ${H('体验VIP功能','每次体验前实际完成两次激励广告。本次开始后，保存、去水印和壁纸设置仍按原有规则解锁。')}>${active.launching?'正在进入…':active.completed>=ADS?'重试':active.completed?'继续观看激励广告':'观看激励广告'}</button><button type="button" class="vip-cancel" data-vip-access="back" ${H('暂不体验','返回本次体验前的页面，不扣除尚未发起任务的体验次数。')}>暂不体验</button>`:'<p>本次体验已结束。</p><button type="button" class="vip-primary vip-start" data-vip-access="back">返回</button>'}</main><div class="vip-home-indicator" aria-hidden="true"></div></section>`;
+ root.innerHTML=`<section class="vip-screen"><div class="vip-status-bar"><span>9:41</span><span aria-hidden="true">▂▄▆ ▰</span></div><header class="vip-header"><button type="button" data-vip-access="back" aria-label="返回" ${H('返回','退出本次尚未开始的体验，不扣除体验次数。')}>‹</button><h1 ${H('体验VIP功能','普通用户通过额外两次激励广告体验本次VIP内容，实际VIP可直接使用。')}>体验VIP功能</h1></header><main class="vip-body">${active?`<div class="vip-item-preview" ${H(title,'当前准备体验的VIP内容。体验资格只用于本次内容，不替代保存、去水印或设置壁纸的原有解锁规则。')}><span>VIP</span><strong>${E(title)}</strong></div><p class="vip-intro" ${H('体验方式','两次广告必须实际完成，不能使用通用券或去水印券代替。')}>连续观看2条激励广告。关闭第2条广告后回到壁纸预览，再点击设置。</p><div class="vip-ad-progress" ${H('体验广告进度','完整看完两次激励广告后才开始本次体验；不能使用免广告券抵扣。')}><div aria-hidden="true">${[0,1].map(index=>`<i class="${active.completed>index?'done':''}"></i>`).join('')}</div><span>已完成 ${active.completed} / 2 次广告</span></div>${active.error?`<p class="vip-error" role="alert">${E(active.error)}</p>`:''}<button type="button" class="vip-primary vip-start" data-vip-access="watch" ${active.watching||active.launching?'disabled':''} ${H('体验VIP功能','每次体验前实际完成两次激励广告。本次开始后，保存、去水印和壁纸设置仍按原有规则解锁。')}>${active.launching?'正在进入…':active.completed>=ADS?'重试':active.completed?'继续观看激励广告':'观看激励广告'}</button><button type="button" class="vip-cancel" data-vip-access="back" ${H('暂不体验','返回本次体验前的页面，不扣除尚未发起任务的体验次数。')}>暂不体验</button>`:'<p>本次体验已结束。</p><button type="button" class="vip-primary vip-start" data-vip-access="back">返回</button>'}</main><div class="vip-home-indicator" aria-hidden="true"></div></section>`;
  const phone=document.querySelector('#phone');if(phone)phone.dataset.height='812';
  root.onclick=event=>{const action=event.target.closest('[data-vip-access]')?.dataset.vipAccess;if(action==='back'){if(flow)cancelFlow();else navigate('home',false);}else if(action==='watch'&&flow)watchAd(flow);};
  root.oninput=null;root.onchange=null;
 }
 function render(key,root){
  if(login&&key!==login.request.origin)clearLogin();
- if(flow?.request.domain==='template'){
+ if(flow){
   const active=flow,memberPages=['new-member','new-member-sync','new-member-active','new-billing-policy','new-service-terms'];
   if(key===active.request.origin){
    if(active.phase==='member'&&isMember()){flow=null;Promise.resolve().then(()=>{if(state().screen===active.request.origin&&stillSelected(active.request)){if(active.request.kind==='create'){session.templateAttempt=null;saveSession();}active.request.proceed();}});}
    else{if(active.phase==='member')active.phase=active.returnPhase||'choice';Promise.resolve().then(()=>{if(flow===active)drawCurrent();});}
   }else if(active.phase==='member'&&memberPages.includes(key)){
-   if(key==='new-member-active')Promise.resolve().then(()=>{if(flow!==active||!isMember()||state().screen!==key)return;const body=root.querySelector('.confirmed-body');if(!body||body.querySelector('[data-vip-resume]'))return;const button=document.createElement('button');button.type='button';button.className='confirmed-button primary-gray';button.dataset.vipResume='true';button.textContent='继续使用此VIP模板';button.onclick=()=>resumeTemplateMembership(active);body.prepend(button);});
+   if(key==='new-member-active')Promise.resolve().then(()=>{if(flow!==active||!isMember()||state().screen!==key)return;const body=root.querySelector('.confirmed-body');if(!body||body.querySelector('[data-vip-resume]'))return;const button=document.createElement('button');button.type='button';button.className='confirmed-button primary-gray';button.dataset.vipResume='true';button.textContent=active.request.domain==='wallpaper'?'继续设置VIP壁纸':'继续使用此VIP模板';button.onclick=()=>resumeMembership(active);body.prepend(button);});
   }else if(!['ad-image','ad-video'].includes(key))cancelFlow(false);
   root.classList.remove('vip-access');return false;
  }
- if(flow&&![SCREEN,'ad-image','ad-video'].includes(key))cancelFlow(false);
  if(key!==SCREEN){root.classList.remove('vip-access');return false;}
  registerScreen();draw(root);return true;
 }
@@ -309,7 +327,7 @@ function enhanceModal(key,sheet){
 }
 function selectTemplate(meta){
  const next=normalize(meta,'template');
- if(flow)cancelFlow(false);clearLogin();closeQuota();
+ if(flow)cancelFlow(false);clearLogin();
  session.template=next;session.templateAttempt=null;saveSession();return copy(next);
 }
 function selectWallpaper(meta){
@@ -327,7 +345,7 @@ function wallpaperOutcome(outcome,asset,mode){
  writeStore(store);
 }
 function reset(){
- if(flow)cancelFlow(false);clearLogin();closeQuota();
+ if(flow)cancelFlow(false);clearLogin();
  const store=readStore();delete store.accounts[ACCOUNT];writeStore(store);
  session={template:normalize({},'template'),templateAttempt:null,wallpaper:normalize({},'wallpaper')};saveSession();
 }
@@ -339,9 +357,8 @@ function getState(){
 }
 window.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||document.body.dataset.workspace==='admin'||document.querySelector('.field-help-popup'))return;
- if(document.querySelector('.vip-access-dialog-mask')){event.preventDefault();event.stopImmediatePropagation();closeQuota();return;}
  if(login&&state().modal==='login'){event.preventDefault();event.stopImmediatePropagation();cancelLogin();return;}
- if(flow&&(state().screen===SCREEN||flow.request.domain==='template'&&state().screen===flow.request.origin)){event.preventDefault();event.stopImmediatePropagation();cancelFlow();}
+ if(flow&&state().screen===flow.request.origin){event.preventDefault();event.stopImmediatePropagation();cancelFlow();}
 },true);
 const API={selectTemplate,selectWallpaper,
  openTemplate(meta){const normalized=normalize(meta,'template');if(typeof start==='function')start(normalized.type,normalized);},
