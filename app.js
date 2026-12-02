@@ -21,7 +21,7 @@ function nativeGroup(root,k,name,fn){for(const l of entries(k).filter(x=>x.type=
 function input(root,k,l,label,value,onchange){if(!l)return null;hide(root,l);const el=document.createElement('input');el.className='text-input';el.setAttribute('aria-label',label);el.value=value;el.style.cssText=`left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${Math.max(22,l.h)}px`;el.oninput=()=>onchange(el.value);if(label==='昵称'){el.style.width='275px';}if(label==='搜索模板'){el.style.width='240px';}root.appendChild(el);return el;}
 function fit(){const h=Number($('#phone').dataset.height||812),available=$('#stage').getBoundingClientRect(),s=Math.min(1,(available.height-12)/h,(available.width-24)/375);$('#phone').style.height=h+'px';$('#phone').style.transform=`scale(${s})`;$('#phone-wrap').style.width=375*s+'px';$('#phone-wrap').style.height=h*s+'px';}
 function stopTimer(){if(timer){clearInterval(timer);clearTimeout(timer);timer=null;}}
-function go(k,record=true){if(window.AD_REVIEW?.beforeGo(k,record))return;const retry=window.NEW_UI?.preparedRetry;if(retry&&k!==retry.screen){if(window.NEW_UI.requestPreparedRetryExit(()=>go(k,record)))return;window.NEW_UI.clearPreparedRetry();}if(!['ad-image','ad-video'].includes(k))trialAd=null;window.TEMPLATE_METRICS?.onNavigate(k,record,state.screen);document.querySelector('.demo-toast')?.remove();stopTimer();closeModal(false);if(record&&state.screen!==k)stack.push(state.screen);state.screen=k;render();persist();}
+function go(k,record=true){if(window.AD_REVIEW?.beforeGo(k,record))return;const retry=window.NEW_UI?.preparedRetry;if(retry&&k!==retry.screen){if(window.NEW_UI.requestPreparedRetryExit(()=>go(k,record)))return;window.NEW_UI.clearPreparedRetry();}if(!['ad-image','ad-video'].includes(k))trialAd=null;window.TEMPLATE_METRICS?.onNavigate(k,record,state.screen);document.querySelector('.demo-toast')?.remove();window.WALLPAPER_V2?.onNavigate(k);stopTimer();closeModal(false);if(record&&state.screen!==k)stack.push(state.screen);state.screen=k;render();persist();}
 function back(){
  if(state.modal){closeModal();return;}
  if(window.NEW_UI?.exitPreparedRetry())return;
@@ -163,7 +163,11 @@ function updateDirectory(){
  const vipWallpaperNote=$('#vip-wallpaper-rule-note');
  if(vipWallpaperNote)vipWallpaperNote.hidden=state.modal==='language'||isWallpaperHistory||!$('#screen .wp-v2-preview-body')||window.VIP_ACCESS?.getWallpaper().vip!==true;
  const framingNote=$('#wallpaper-framing-note');
- if(framingNote)framingNote.hidden=state.modal==='language'||!['new-wallpaper-custom','new-wallpaper-custom-result'].includes(state.screen);
+ if(framingNote){
+  const generating=state.screen==='new-wallpaper-custom-generating';
+  framingNote.hidden=state.modal==='language'||!['new-wallpaper-custom','new-wallpaper-custom-generating','new-wallpaper-custom-result'].includes(state.screen);
+  framingNote.querySelector('[data-framing-copy]').hidden=generating;
+ }
  document.querySelectorAll('nav button').forEach(el=>el.classList.toggle('active',el.dataset.key===(state.modal||state.screen)));$('#scene-title').textContent=['ad-image','ad-video'].includes(state.screen)?(adPresentation==='rewarded'?'激励广告':'插页广告'):titles[state.modal||state.screen];}
 function render(){const k=state.screen,root=$('#screen');window.INVITE_UI?.clearPage();root.classList.remove('wallpaper-search-page');if(window.WALLPAPER_RANKING?.renderSearch(k,root)){updateDirectory();fit();return;}if(k==='splash'&&!adAllowed('启动页开屏广告')){openHomeAfterSplash();return;}if(k==='creating'&&!adAllowed('正在制作激励广告')){state.unlocks['hd-'+state.type]=true;window.INVITE_UI?.noteSaveUnlock('free','hd');}if(window.INVITE_UI?.render(k,root)){updateDirectory();fit();return;}if(window.BILLING_POLICY?.render(k,root)){updateDirectory();fit();return;}if(window.WALLPAPER_V2?.render(k,root)){updateDirectory();fit();return;}if(window.VIP_ACCESS?.render(k,root)){updateDirectory();fit();return;}if(window.NEW_UI?.render(k,root)){window.VIP_CATALOG?.enhance(k,root);window.BILLING_POLICY?.enhance(k,root);window.WALLPAPER_V2?.enhance(k,root);updateDirectory();fit();return;}root.innerHTML=D.svg[k]||'';$('#phone').dataset.height=D.scenes.find(x=>x.key===k)?.height||812;attachBack(root,k);nav(root,k);ads(root,k);updateWatermark(root,k);status('按原稿演示 · 登录、广告与制作均为本地模拟');
  if(['home','search','no-search'].includes(k)){

@@ -74,6 +74,9 @@
   color:#5e5768;
 }
 :is(#language-selection-note,#wallpaper-framing-note) p{margin:8px 0 0}
+#wallpaper-framing-note{max-height:calc(100% - 24px);overflow:auto}
+#wallpaper-framing-note figure{margin:12px 0 0}
+#wallpaper-framing-note figure img{display:block;width:100%;height:auto;border-radius:5px}
 @media(max-width:920px){
   #stage:has(:is(#language-selection-note,#wallpaper-framing-note):not([hidden])){
     flex-direction:column;
@@ -83,6 +86,7 @@
     overflow-y:auto;
   }
   :is(#language-selection-note,#wallpaper-framing-note){flex:none;width:min(375px,100%)}
+  #wallpaper-framing-note{max-height:none;overflow:visible}
 }
 
 

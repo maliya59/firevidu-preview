@@ -1,7 +1,7 @@
 /* 壁纸 V2：照片直出 3D 预览，以及按成功设置模式保存的本机使用记录。 */
 (()=>{'use strict';
 const STORAGE='firevidu-wallpaper-v2',DB='firevidu-wallpaper-photos-v2';
-const CUSTOM='new-wallpaper-custom',RESULT='new-wallpaper-custom-result',DETAIL='new-wallpaper-history-detail';
+const CUSTOM='new-wallpaper-custom',GENERATING='new-wallpaper-custom-generating',RESULT='new-wallpaper-custom-result',DETAIL='new-wallpaper-history-detail';
 const E=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=(title,description)=>`data-help-title="${E(title)}" data-help="${E(description)}" data-help-status="已确认"`;
 const modeName=mode=>mode==='video'?'视频':mode==='motion'?'3D':'静态';
@@ -18,7 +18,7 @@ const isMember=()=>window.VIP_ACCESS?.isMember?.()===true;
 const sourceAllowed=value=>typeof value==='string'&&/^(?:\/?(?:uploads|assets)\/|data:image\/|blob:)/.test(value)?value:'';
 let store={version:2,records:{},photos:{},draft:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved&&typeof saved==='object')store={...store,...saved,records:saved.records||{},photos:saved.photos||{}};}catch{}
-let selected=null,historySource=null,worksTab='creations',photoBusy=false,generating=false,generationToken=0,modeChoice=null;
+let selected=null,historySource=null,worksTab='creations',photoBusy=false,generation=null,modeChoice=null;
 const objectURLs=new Map();let dbPromise;
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(store));return true;}catch{return false;}}
 function database(){
@@ -98,20 +98,80 @@ async function fillVisual(element,resource,{parallax=false,staticImage=false}={}
  if(parallax&&!staticImage){element.onpointermove=event=>{const b=element.getBoundingClientRect(),x=(event.clientX-b.left)/b.width-.5,y=(event.clientY-b.top)/b.height-.5;element.style.setProperty('--wp-x',(x*13)+'px');element.style.setProperty('--wp-y',(y*13)+'px');};element.onpointerleave=()=>{element.style.setProperty('--wp-x','0px');element.style.setProperty('--wp-y','0px');};}
 }
 function shell(root,title,{backTo='new-wallpaper'}={}){
- root.classList.remove('wireframe');root.classList.add('wp-v2-screen');root.innerHTML=`<div class="wp-v2-status"><span>9:41</span><span aria-hidden="true">▂▄▆ ▰</span></div><header class="wp-v2-header"><button type="button" aria-label="返回" ${H('返回','返回上一个壁纸页面，不改变已成功设置的历史记录。')}>‹</button><strong>${E(title)}</strong></header><section class="wp-v2-body"></section><div class="wp-v2-homebar" aria-hidden="true"></div>`;
+ root.classList.remove('wireframe');root.classList.add('wp-v2-screen');root.innerHTML=`<div class="wp-v2-status"><span>9:41</span><span aria-hidden="true">▂▄▆ ▰</span></div><header class="wp-v2-header"><button type="button" data-action="返回" aria-label="返回" ${H('返回','返回上一个壁纸页面，不改变已成功设置的历史记录。')}>‹</button><strong>${E(title)}</strong></header><section class="wp-v2-body"></section><div class="wp-v2-homebar" aria-hidden="true"></div>`;
  document.querySelector('#phone').dataset.height=812;
- root.querySelector('.wp-v2-header button').onclick=()=>{generationToken++;generating=false;returnToScreen(backTo);};return root.querySelector('.wp-v2-body');
+ root.querySelector('.wp-v2-header button').onclick=()=>returnToScreen(backTo);return root.querySelector('.wp-v2-body');
 }
 function dialog(root,title,message){
  root.querySelector('.wp-v2-dialog-mask')?.remove();const mask=document.createElement('div');mask.className='wp-v2-dialog-mask';mask.innerHTML=`<section role="dialog" aria-modal="true" aria-label="${E(title)}"><strong>${E(title)}</strong><p>${E(message)}</p><button type="button" data-escape-dismiss>知道了</button></section>`;mask.querySelector('button').onclick=()=>mask.remove();mask.onclick=event=>{if(event.target===mask)mask.remove();};root.appendChild(mask);
 }
 function renderCustom(root){
  const draft=store.draft&&store.photos[store.draft],body=shell(root,'照片生成3D壁纸');
- body.innerHTML=`<button type="button" class="wp-v2-upload ${draft?'has-photo':''}" data-wp-v2="upload" ${H('上传照片','选择本机照片作为3D壁纸输入，之后直接生成效果预览。不会增加装饰素材或元素选择步骤。')}><span>${draft?'照片预览':'＋'}</span>${draft?'':'<strong>上传你的照片</strong>'}</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="上传自己的照片" class="wp-v2-file"><p class="wp-v2-filename">${draft?E(draft.fileName):'JPG、PNG、WebP'}</p>${draft?'<button type="button" class="wp-v2-text-button" data-wp-v2="replace">更换照片</button>':''}<button type="button" class="wp-v2-primary" data-wp-v2="generate" ${photoBusy||generating||!draft?'disabled':''} ${H('生成3D壁纸','点击后进入生成流程。普通用户在生成时展示一次插页，会员按独立广告配置；生成后直接进入3D效果预览。正式拆分图层算法待接入，本地预览仅演示分层视差。')}>${photoBusy?'正在读取照片…':generating?'正在生成…':'生成3D壁纸'}</button>`;
+ body.innerHTML=`<button type="button" class="wp-v2-upload ${draft?'has-photo':''}" data-wp-v2="upload" ${H('上传照片','选择本机照片作为3D壁纸输入。')}><span>${draft?'照片预览':'＋'}</span>${draft?'':'<strong>上传你的照片</strong>'}</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="上传自己的照片" class="wp-v2-file"><p class="wp-v2-filename">${draft?E(draft.fileName):'JPG、PNG、WebP'}</p>${draft?'<button type="button" class="wp-v2-text-button" data-wp-v2="replace">更换照片</button>':''}<button type="button" class="wp-v2-primary" data-wp-v2="generate" ${photoBusy||generation||!draft?'disabled':''} ${H('生成3D壁纸','点生成后先展示已开启的插页广告。关闭插页后进入生成中，完成后自动打开3D效果预览。')}>${photoBusy?'正在读取照片…':'生成3D壁纸'}</button>`;
  const input=body.querySelector('input'),pick=()=>input.click();body.querySelector('[data-wp-v2=upload]').onclick=pick;body.querySelector('[data-wp-v2=replace]')?.addEventListener('click',pick);
  if(draft)fillVisual(body.querySelector('.wp-v2-upload'),draft);
  input.onchange=async()=>{const file=input.files?.[0];if(!file)return;photoBusy=true;renderCustom(root);try{if(file.type&&!file.type.startsWith('image/'))throw new Error('请选择照片文件');const blob=await previewBlob(file),id='custom-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));await putPhoto(id,blob);const photo={id,type:'motion',title:'我的3D壁纸',fileName:file.name,custom:true,photoId:id,generated:false,createdAt:Date.now(),vip:false};store.photos[id]=photo;store.draft=id;if(!save())throw new Error('本机存储空间不足，请清理后重试');selected=photo;photoBusy=false;if(demoState().screen===CUSTOM)renderCustom(root);}catch(error){photoBusy=false;if(demoState().screen===CUSTOM){renderCustom(root);dialog(root,'照片上传失败',error.message||'照片暂时无法读取，请更换照片后重试。');}}};
- body.querySelector('[data-wp-v2=generate]').onclick=()=>{if(generating||photoBusy||!draft)return;window.TEMPLATE_METRICS?.photoGenerate();const token=++generationToken;generating=true;renderCustom(root);let finished=false;const finish=()=>{if(finished)return;finished=true;if(token!==generationToken||store.draft!==draft.id){generating=false;return;}draft.generated=true;draft.generatedAt=Date.now();save();generating=false;selectResource(draft);navigate(RESULT,false);};if(typeof adAllowed==='function'&&adAllowed('custom-generate-interstitial')&&typeof playAd==='function')playAd(finish,CUSTOM,'interstitial');else finish();};
+ body.querySelector('[data-wp-v2=generate]').onclick=()=>beginGeneration(draft);
+}
+function stopGeneration(){
+ clearInterval(generation?.timer);
+ generation=null;
+}
+function onNavigate(next){
+ if(!generation||next===GENERATING)return;
+ if(generation.waitingForAd&&['ad-image','ad-video'].includes(next))return;
+ stopGeneration();
+}
+function beginGeneration(draft){
+ if(generation||photoBusy||!draft)return;
+ window.TEMPLATE_METRICS?.photoGenerate();
+ const job=generation={draft,waitingForAd:true,progress:0,timer:null};
+ const start=()=>{
+  if(generation!==job||!job.waitingForAd)return;
+  if(store.draft!==draft.id){stopGeneration();return;}
+  job.waitingForAd=false;
+  navigate(GENERATING,false);
+  // Simulated progress for the local prototype.
+  const started=performance.now();
+  job.timer=setInterval(()=>{
+   if(generation!==job)return;
+   if(demoState().screen!==GENERATING||store.draft!==draft.id){stopGeneration();return;}
+   job.progress=Math.min(100,Math.floor((performance.now()-started)/36));
+   const bar=document.querySelector('#screen .wp-v2-generation-progress progress');
+   if(bar){bar.value=job.progress;bar.nextElementSibling.textContent=job.progress+'%';}
+   if(job.progress<100)return;
+   stopGeneration();
+   draft.generated=true;
+   draft.generatedAt=Date.now();
+   save();
+   selectResource(draft);
+   navigate(RESULT,false);
+  },90);
+ };
+ if(typeof adAllowed==='function'&&adAllowed('custom-generate-interstitial')&&typeof playAd==='function'){
+  playAd(start,CUSTOM,'interstitial',null,false);
+ }else start();
+}
+function renderGenerating(root,job){
+ const body=shell(root,'',{backTo:CUSTOM});
+ body.classList.add('wp-v2-generation-body');
+ body.innerHTML=`
+  <div class="wp-v2-generation-avatar" aria-label="已上传的照片"></div>
+  <h1>让照片<br>玩出<span>新花样</span></h1>
+  <p class="wp-v2-generation-caption">正在生成你的 3D 壁纸…</p>
+  <div class="wp-v2-generation-progress">
+   <progress max="100" value="${job.progress}" aria-label="3D 壁纸生成进度"></progress>
+   <span aria-hidden="true">${job.progress}%</span>
+  </div>
+  ${typeof adAllowed==='function'&&adAllowed('custom-generate-native')?`
+   <aside class="wp-v2-generation-ad" aria-label="原生广告" ${H('生成中原生广告','显示在生成中页面进度条下方，生成完成后自动进入预览。普通用户和会员可在后台分别配置。')}>
+    <img src="assets/share-images/6ba3549ed73778d84e92.webp" alt="">
+    <div><strong>广告信息</strong><small>广告</small><p>原生广告示例</p><span class="wp-v2-ad-cta">了解广告 ↗</span></div>
+   </aside>`:''}
+  <button type="button" class="wp-v2-cancel-generation">取消制作</button>`;
+ const avatar=body.querySelector('.wp-v2-generation-avatar');
+ fillVisual(avatar,job.draft);
+ body.querySelector('.wp-v2-cancel-generation').onclick=()=>returnToScreen(CUSTOM);
 }
 function closeModeChoice(restoreFocus=true){
  const current=modeChoice;if(!current)return;modeChoice=null;
@@ -155,9 +215,14 @@ function renderPreview(root,resource,{history=false}={}){
 }
 function renderScreen(screen,root){
  closeModeChoice(false);
- if(![CUSTOM,RESULT,DETAIL,'new-wallpaper-static','new-wallpaper-motion','new-wallpaper-video'].includes(screen)){root.classList.remove('wp-v2-screen');return false;}
+ if(![CUSTOM,GENERATING,RESULT,DETAIL,'new-wallpaper-static','new-wallpaper-motion','new-wallpaper-video'].includes(screen)){root.classList.remove('wp-v2-screen');return false;}
  window.NEW_UI?.refresh?.();
- if(screen===CUSTOM){historySource=null;generating=false;renderCustom(root);return true;}
+ if(screen===CUSTOM){historySource=null;renderCustom(root);return true;}
+ if(screen===GENERATING){
+  if(!generation)navigate(CUSTOM,false);
+  else renderGenerating(root,generation);
+  return true;
+ }
  if(screen===RESULT){historySource=null;const draft=store.photos[store.draft];if(!draft?.generated){renderCustom(root);return true;}selectResource(draft);renderPreview(root,draft);return true;}
  let resource=resourceCurrent();if(screen===DETAIL&&!store.records[resource.id]){const body=shell(root,'壁纸记录',{backTo:'works'});body.innerHTML='<p class="wp-v2-empty-gray">暂无这张壁纸的成功设置记录</p>';return true;}
  historySource=screen===DETAIL?resource.id:null;selectResource(resource);renderPreview(root,resource,{history:screen===DETAIL});return true;
@@ -190,9 +255,9 @@ function enhance(screen,root){if(['works','empty'].includes(screen))installWorks
 function enhanceSystemPreview(body){
  const target=body.querySelector('.wp-system-preview');if(!target)return;const resource=resourceCurrent(),mode=normalizeMode(context().wallpaperMode);target.classList.add('wp-v2-system-visual');fillVisual(target,{...resource,type:mode},{parallax:mode==='motion',staticImage:mode==='static'});
 }
-function reset(){closeModeChoice(false);generationToken++;generating=false;photoBusy=false;worksTab='creations';selected=null;historySource=null;store={version:2,records:{},photos:{},draft:null};save();}
-window.WALLPAPER_V2={get activeWorksTab(){return worksTab;},render:renderScreen,enhance,beforePrepare,recordSuccess,canReuse,allowBypass:(id,mode)=>historySource===String(id)&&canReuse(id,mode),selectResource,chooseMode,enhanceSystemPreview,reset,get records(){return clone(records());},get draft(){return store.draft?clone(store.photos[store.draft]||null):null;},currentResource:()=>clone(resourceCurrent())};
-try{titles[CUSTOM]='照片生成3D壁纸';titles[RESULT]='照片生成3D · 效果预览';titles[DETAIL]='壁纸记录 · 详情';const entry=document.querySelector('#screen-list [data-key="'+CUSTOM+'"]');if(entry)entry.textContent='照片生成3D壁纸';}catch{}
+function reset(){closeModeChoice(false);stopGeneration();photoBusy=false;worksTab='creations';selected=null;historySource=null;store={version:2,records:{},photos:{},draft:null};save();}
+window.WALLPAPER_V2={get activeWorksTab(){return worksTab;},render:renderScreen,onNavigate,enhance,beforePrepare,recordSuccess,canReuse,allowBypass:(id,mode)=>historySource===String(id)&&canReuse(id,mode),selectResource,chooseMode,enhanceSystemPreview,reset,get records(){return clone(records());},get draft(){return store.draft?clone(store.photos[store.draft]||null):null;},currentResource:()=>clone(resourceCurrent())};
+try{titles[CUSTOM]='照片生成3D壁纸';titles[GENERATING]='照片生成3D · 生成中';titles[RESULT]='照片生成3D · 效果预览';titles[DETAIL]='壁纸记录 · 详情';const entry=document.querySelector('#screen-list [data-key="'+CUSTOM+'"]');if(entry)entry.textContent='照片生成3D壁纸';}catch{}
 const resetButton=document.querySelector('#reset'),oldReset=resetButton?.onclick;if(resetButton)resetButton.onclick=()=>{reset();oldReset?.();};
 window.addEventListener('beforeunload',()=>{for(const url of objectURLs.values())URL.revokeObjectURL(url);});
 })();

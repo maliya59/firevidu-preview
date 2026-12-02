@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "scenarios": 41,
+  "scenarios": 42,
   "uniqueImages": 42,
   "validatedImages": 42,
   "errors": [],
@@ -184,8 +184,8 @@
       "key": "vip-experience",
       "width": 278,
       "height": 604,
-      "bytes": 9351,
-      "sha256": "55855df36282021f5d0ed5fc014e6b033fb96beec7ea6a64ef787d47e07822e6"
+      "bytes": 32098,
+      "sha256": "cdd809630d31cdc1da901e18d478b302c1f2044bf5db0806f9536e67860e8657"
     },
     {
       "key": "vip-wallpaper-experience",
@@ -251,11 +251,11 @@
       "sha256": "a61961b876062228842014994ac3933a736a80f146abf154d1adc49d6ad18749"
     },
     {
-      "key": "new-wallpaper-custom-result",
+      "key": "new-wallpaper-custom-generating",
       "width": 278,
       "height": 604,
-      "bytes": 22920,
-      "sha256": "c99389ab3e444d014b6442deeeaff2b76b770587516fad43528ff5da30bd789b"
+      "bytes": 20897,
+      "sha256": "2606ea78222a7edc5d800d2dcbe8e6ed1a4e94374eef91b5ed7e57f027bc37dc"
     },
     {
       "key": "new-wallpaper-history-detail",
