@@ -77,14 +77,23 @@ async function fillVisual(element,resource,{parallax=false,staticImage=false}={}
  element.dataset.wallpaperResource=resource.id;
  const initial=resource.previewUrl||resource.url||'',src=initial||(resource.photoId?await photoSource(resource.photoId).catch(()=> ''):'');
  if(!element.isConnected||element.dataset.wallpaperResource!==resource.id)return;
- const recordCard=element.classList.contains('wp-v2-record-visual'),badge=recordCard&&!window.RESOURCE_BADGES?`<small class="wp-v2-record-type">${E(resource.type==='static'?'图片':modeName(resource.type))}</small>`:'',decorate=()=>{if(recordCard)window.RESOURCE_BADGES?.render(element,resource);};
+ const recordCard=element.classList.contains('wp-v2-record-visual');
+ const decorate=()=>{
+  if(!recordCard)return;
+  const vip=window.VIP_FLAGS?.isVip?.('wallpaper',resource.id,Boolean(resource.vip))??Boolean(resource.vip);
+  const badges=window.RESOURCE_BADGES?.render(element,{...resource,vip},{wallpaperHistory:true});
+  const labels=Array.from(badges?.children??[],badge=>badge.textContent);
+  const card=element.closest('.wp-v2-record-card');
+  if(labels.length)card?.setAttribute('aria-description',labels.join('，'));
+  else card?.removeAttribute('aria-description');
+ };
  element.classList.remove('wp-v2-parallax');element.onpointermove=null;element.onpointerleave=null;
  if(normalizeMode(resource.mediaType||resource.type)==='video'&&resource.url){
-  element.innerHTML=`<video class="wp-v2-back" src="${E(resource.url)}" ${resource.posterUrl?`poster="${E(resource.posterUrl)}"`:''} ${staticImage?'':'autoplay loop'} muted playsinline preload="auto" aria-label="${E(resource.title)}${staticImage?'静态画面':''}"></video>${badge}`;decorate();
+  element.innerHTML=`<video class="wp-v2-back" src="${E(resource.url)}" ${resource.posterUrl?`poster="${E(resource.posterUrl)}"`:''} ${staticImage?'':'autoplay loop'} muted playsinline preload="auto" aria-label="${E(resource.title)}${staticImage?'静态画面':''}"></video>`;decorate();
   return;
  }
- if(!src){element.innerHTML=`<span class="wp-v2-placeholder">${E(modeName(resource.type))}壁纸</span>${badge}`;decorate();return;}
- element.innerHTML=`<img class="wp-v2-back" src="${E(src)}" alt="${E(resource.title)}">${parallax&&!staticImage?`<img class="wp-v2-front" src="${E(src)}" alt="" aria-hidden="true">`:''}${badge}`;decorate();
+ if(!src){element.innerHTML=`<span class="wp-v2-placeholder">${E(modeName(resource.type))}壁纸</span>`;decorate();return;}
+ element.innerHTML=`<img class="wp-v2-back" src="${E(src)}" alt="${E(resource.title)}">${parallax&&!staticImage?`<img class="wp-v2-front" src="${E(src)}" alt="" aria-hidden="true">`:''}`;decorate();
  element.classList.toggle('wp-v2-parallax',parallax&&!staticImage);
  if(parallax&&!staticImage){element.onpointermove=event=>{const b=element.getBoundingClientRect(),x=(event.clientX-b.left)/b.width-.5,y=(event.clientY-b.top)/b.height-.5;element.style.setProperty('--wp-x',(x*13)+'px');element.style.setProperty('--wp-y',(y*13)+'px');};element.onpointerleave=()=>{element.style.setProperty('--wp-x','0px');element.style.setProperty('--wp-y','0px');};}
 }
@@ -173,7 +182,7 @@ function installWorksTabs(screen,root){
  for(const layer of data)if(layer.y>=120&&layer.y<navTop){const element=nativeNode(root,layer.id);if(element&&!partOfBanner(element))hideNative(root,layer);}
  for(const button of root.querySelectorAll(':scope>.hotspot')){const top=parseFloat(button.style.top);if(top>=120&&top<navTop&&button.dataset.action!=='关闭横幅广告')button.style.visibility='hidden';}
  const list=document.createElement('section');list.className='wp-v2-record-list';list.setAttribute('aria-label','已使用壁纸记录');list.style.bottom=(812-bottom)+'px';
- const rows=records();list.innerHTML=rows.length?rows.map(row=>`<button type="button" class="wp-v2-record-card" data-wp-v2-record="${E(row.id)}" ${H(row.title,'点击查看已成功设置的壁纸并再次设置。静态模式无广告；已成功使用的动态效果再设仅普通用户一次插页，VIP无插页。')}><div class="wp-v2-record-visual"><small>${E(modeName(row.type))}</small></div><strong>${E(row.title)}</strong><time>${E(timeLabel(row.lastAt))}</time></button>`).join(''):'<div class="wp-v2-record-empty"><strong>还没有壁纸记录</strong><p>设置成功的壁纸会出现在这里</p><button type="button" data-wp-v2="browse">去看看壁纸</button></div>';
+ const rows=records();list.innerHTML=rows.length?rows.map(row=>`<button type="button" class="wp-v2-record-card" data-wp-v2-record="${E(row.id)}" ${H(row.title,'点击查看已成功设置的壁纸并再次设置。静态模式无广告；已成功使用的动态效果再设仅普通用户一次插页，VIP无插页。')}><div class="wp-v2-record-visual"></div><strong>${E(row.title)}</strong><time>${E(timeLabel(row.lastAt))}</time></button>`).join(''):'<div class="wp-v2-record-empty"><strong>还没有壁纸记录</strong><p>设置成功的壁纸会出现在这里</p><button type="button" data-wp-v2="browse">去看看壁纸</button></div>';
  root.appendChild(list);for(const card of list.querySelectorAll('[data-wp-v2-record]')){const row=store.records[card.dataset.wpV2Record];fillVisual(card.querySelector('.wp-v2-record-visual'),row);}
  list.onclick=event=>{if(event.target.closest('[data-wp-v2=browse]')){navigate('new-wallpaper');return;}const card=event.target.closest('[data-wp-v2-record]');if(card){selectResource(store.records[card.dataset.wpV2Record]);navigate(DETAIL);}};
 }

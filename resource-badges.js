@@ -6,11 +6,13 @@ function isNew(publishedAt,now=Date.now()){
  return typeof publishedAt==='number'&&Number.isFinite(publishedAt)&&publishedAt>0&&Number.isFinite(now)&&publishedAt<=now&&publishedAt>=now-WEEK;
 }
 function descriptors(resource={},options={}){
- const result=[];
- if(resource.featured===true)result.push({kind:'featured',label:'精选',corner:'top-left'});
- if(isNew(resource.publishedAt,options.now??Date.now()))result.push({kind:'new',label:'新增',corner:'top-right'});
- if(resource.vip===true)result.push({kind:'vip',label:'VIP',corner:'bottom-left'});
- const label=typeLabel(resource.type);if(label)result.push({kind:'type',label,corner:'bottom-right'});
+ const result=[],wallpaperHistory=options.wallpaperHistory===true;
+ if(!wallpaperHistory&&resource.featured===true)result.push({kind:'featured',label:'精选',corner:'top-left'});
+ if(!wallpaperHistory&&isNew(resource.publishedAt,options.now??Date.now()))result.push({kind:'new',label:'新增',corner:'top-right'});
+ if(resource.vip===true)result.push({kind:'vip',label:'VIP',corner:wallpaperHistory?'top-left':'bottom-left'});
+ const type=typeLabel(resource.type);
+ const label=wallpaperHistory?({视频:'Live','3D':'3D'}[type]||''):type;
+ if(label)result.push({kind:'type',label,corner:'bottom-right'});
  return result;
 }
 function render(host,resource={},options={}){
