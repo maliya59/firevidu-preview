@@ -75,7 +75,18 @@
 }
 :is(#language-selection-note,#wallpaper-framing-note) p{margin:8px 0 0}
 #wallpaper-framing-note{max-height:calc(100% - 24px);overflow:auto}
-#wallpaper-framing-note figure{margin:12px 0 0}
+.wallpaper-designs{margin-top:12px}
+#wallpaper-framing-note [data-framing-copy][hidden] + .wallpaper-designs{margin-top:0}
+.wallpaper-designs summary{
+  width:fit-content;padding:5px 12px;border:1px solid #d4ccdf;border-radius:6px;
+  background:#fff;color:#534663;cursor:pointer;font-weight:600;
+}
+.wallpaper-designs summary:hover{background:#ede8f4}
+#wallpaper-framing-note figure{display:none;margin:12px 0 0}
+#stage:has(#screen .wp-v2-upload:not(.has-photo)) [data-wallpaper-design="upload"],
+#stage:has(#screen .wp-v2-upload.has-photo) [data-wallpaper-design="selected"],
+#stage:has(#screen .wp-v2-generation-body) [data-wallpaper-design="generating"],
+#stage:has(#screen .wp-v2-preview-body) [data-wallpaper-design="result"]{display:block}
 #wallpaper-framing-note figure img{display:block;width:100%;height:auto;border-radius:5px}
 @media(max-width:920px){
   #stage:has(:is(#language-selection-note,#wallpaper-framing-note):not([hidden])){
