@@ -44,3 +44,8 @@
   position:absolute;bottom:11px;left:50%;transform:translateX(-50%);padding:10px 18px;
   border:0;background:transparent;color:#c6b9d1;font:inherit;font-size:14px;cursor:pointer;
 }
+
+.wp-v2-screen .wp-v2-header>.wp-v2-skip-generation{
+  left:auto;right:15px;width:auto;padding:0 8px;font:500 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+.wp-v2-skip-generation:focus-visible{outline:2px solid #d8b4f5;outline-offset:2px;border-radius:4px}

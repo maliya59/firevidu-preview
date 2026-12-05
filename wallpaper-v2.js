@@ -122,6 +122,16 @@ function onNavigate(next){
  if(generation.waitingForAd&&['ad-image','ad-video'].includes(next))return;
  stopGeneration();
 }
+function finishGeneration(job){
+ if(!job||generation!==job||job.waitingForAd||demoState().screen!==GENERATING||store.draft!==job.draft.id)return;
+ stopGeneration();
+ job.progress=100;
+ job.draft.generated=true;
+ job.draft.generatedAt=Date.now();
+ save();
+ selectResource(job.draft);
+ navigate(RESULT,false);
+}
 function beginGeneration(draft){
  if(generation||photoBusy||!draft)return;
  window.TEMPLATE_METRICS?.photoGenerate();
@@ -139,13 +149,7 @@ function beginGeneration(draft){
    job.progress=Math.min(100,Math.floor((performance.now()-started)/duration*100));
    const bar=document.querySelector('#screen .wp-v2-generation-progress progress');
    if(bar){bar.value=job.progress;bar.nextElementSibling.textContent=job.progress+'%';}
-   if(job.progress<100)return;
-   stopGeneration();
-   draft.generated=true;
-   draft.generatedAt=Date.now();
-   save();
-   selectResource(draft);
-   navigate(RESULT,false);
+   if(job.progress>=100)finishGeneration(job);
   },90);
  };
  if(typeof adAllowed==='function'&&adAllowed('custom-generate-interstitial')&&typeof playAd==='function'){
@@ -155,6 +159,8 @@ function beginGeneration(draft){
 function renderGenerating(root,job){
  const body=shell(root,'',{backTo:CUSTOM});
  body.classList.add('wp-v2-generation-body');
+ root.querySelector('.wp-v2-header').insertAdjacentHTML('beforeend',`<button type="button" class="wp-v2-skip-generation" aria-label="跳过生成演示" title="仅原型演示：直接查看3D效果预览" ${H('跳过生成演示','仅供原型演示。点击后直接结束当前模拟生成并进入3D效果预览，正式App不显示此按钮。')}>跳过</button>`);
+ root.querySelector('.wp-v2-skip-generation').onclick=()=>finishGeneration(job);
  body.innerHTML=`
   <div class="wp-v2-generation-avatar" aria-label="已上传的照片"></div>
   <h1>让照片<br>玩出<span>新花样</span></h1>
