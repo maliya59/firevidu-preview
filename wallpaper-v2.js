@@ -131,12 +131,12 @@ function beginGeneration(draft){
   if(store.draft!==draft.id){stopGeneration();return;}
   job.waitingForAd=false;
   navigate(GENERATING,false);
-  // Simulated progress for the local prototype.
-  const started=performance.now();
+  // Give reviewers time to see the local prototype state; production waits for the generation result.
+  const duration=8000,started=performance.now();
   job.timer=setInterval(()=>{
    if(generation!==job)return;
    if(demoState().screen!==GENERATING||store.draft!==draft.id){stopGeneration();return;}
-   job.progress=Math.min(100,Math.floor((performance.now()-started)/36));
+   job.progress=Math.min(100,Math.floor((performance.now()-started)/duration*100));
    const bar=document.querySelector('#screen .wp-v2-generation-progress progress');
    if(bar){bar.value=job.progress;bar.nextElementSibling.textContent=job.progress+'%';}
    if(job.progress<100)return;
