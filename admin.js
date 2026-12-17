@@ -115,7 +115,7 @@ function saveTemplateDraft(){saveTemplateVipDraft();if(!createFile){toast('请�
  }const id=activeTemplateDraftId||'template-draft-'+Date.now();const saved={id,kind:createType,file:{...createFile},form:{...form,status:false,_creating:undefined},updatedAt:Date.now()};const index=templateDrafts.findIndex(draft=>draft.id===id);const drafts=[...templateDrafts];if(index<0)drafts.unshift(saved);else drafts[index]=saved;if(!saveDraftStorage(drafts))return;activeTemplateDraftId=null;creatingTemplate=null;closeOverlays();createFile=null;renderCreate();toast('草稿已保存，可在草稿箱继续编辑。');}
 function continueTemplateDraft(id){const draft=templateDrafts.find(item=>item.id===id);if(!draft){toast('草稿不存在，请刷新后重试');return;}createType=draft.kind;createFile={...draft.file};if(createType==='video'){const asset=window.VIDEO_FILES.get(draft.form.videoKey)||window.VIDEO_FILES.legacy(draft.form,draft.file,'legacy-draft-'+draft.id);createFile={name:asset.name,videoKey:asset.key};}creatingTemplate={...draft.form,id:draft.example?Date.now():draft.form.id,entries:[...(draft.form.entries||[])],_creating:true};activeTemplateDraftId=draft.example?null:id;if(createType==='video')creatingTemplate.videoKey=createFile.videoKey;templateVipDraft[createType]=Boolean(draft.form.vip);templateFeaturedDraft[createType]=Boolean(draft.form.featured);createNext();}
 function cancelTemplateCreation(){if(root.querySelector('.admin-create-cancel-mask'))return;root.insertAdjacentHTML('beforeend',`<div class="admin-create-cancel-mask"><section role="dialog" aria-modal="true" aria-label="取消创建"><h3>取消创建？</h3><p>退出将放弃本次未保存的内容。</p><div><button type="button" data-admin-action="continue-create">继续编辑</button><button type="button" data-admin-action="discard-create">放弃并取消创建</button></div></section></div>`);root.querySelector('[data-admin-action="continue-create"]').focus();}
-function confirmTemplateCreation(){const row=editingTemplate();if(!String(row.name||'').trim()){toast('请填写模板名称');return;}if(row.output==='动态文件'&&(!window.VIDEO_FILES.get(row.videoKey)?.fileName||videoOccupied(row.videoKey,activeTemplateDraftId))){toast('该视频不可选，请返回重新选择');return;}delete row._creating;delete row.publishedAt;row.status=false;if(!saveTemplateRecord(row))return;window.VIP_FLAGS?.setFlags('template',row.id,{vip:Boolean(row.vip),featured:Boolean(row.featured)});const cleared=!activeTemplateDraftId||saveDraftStorage(templateDrafts.filter(draft=>draft.id!==activeTemplateDraftId));activeTemplateDraftId=null;creatingTemplate=null;createFile=null;closeOverlays();go('templates');toast(cleared?'模板已创建，当前为未上架；完成翻译后才能上架。':'模板已创建，原草稿未能移除。');}
+function confirmTemplateCreation(){const row=editingTemplate();if(!String(row.name||'').trim()){toast('请填写模板名称');return;}if(row.output==='动态文件'&&(!window.VIDEO_FILES.available(row.videoKey)||videoOccupied(row.videoKey,activeTemplateDraftId))){toast('该视频不可选，请返回重新选择');return;}delete row._creating;delete row.publishedAt;row.status=false;if(!saveTemplateRecord(row))return;window.VIP_FLAGS?.setFlags('template',row.id,{vip:Boolean(row.vip),featured:Boolean(row.featured)});const cleared=!activeTemplateDraftId||saveDraftStorage(templateDrafts.filter(draft=>draft.id!==activeTemplateDraftId));activeTemplateDraftId=null;creatingTemplate=null;createFile=null;closeOverlays();go('templates');toast(cleared?'模板已创建，当前为未上架；完成翻译后才能上架。':'模板已创建，原草稿未能移除。');}
 mergeTemplateRecords();
 for(const row of rows){
  if(row.output==='动态文件'&&!row.deleted&&!row.videoKey)videoAsset(row);
@@ -144,28 +144,26 @@ function renderCreate(){content.onclick=null;content.onchange=null;content.oninp
  };
 }}
 function renderVideoCreate(){
- const available=createFile?.videoKey && !videoOccupied(createFile.videoKey,activeTemplateDraftId);
+ const available=createFile?.videoKey && window.VIDEO_FILES.available(createFile.videoKey) && !videoOccupied(createFile.videoKey,activeTemplateDraftId);
  if(!available)createStep=1;
  const selected=createFile?.videoKey;
  content.innerHTML=`<h2>创建模板</h2><div class="admin-create-inset">
   <div class="admin-step-card"><div class="admin-create-step ${createStep===2?'':'active'}"><span>01</span><b>选择视频</b></div><div class="admin-create-step ${createStep===2?'active':''}"><span>02</span><b>填写配置并创建</b></div></div>
   <section class="admin-create-upload"><h3>模板类型</h3>${createTypeChoices()}
-  ${window.VIDEO_FILES.picker(selected,key=>videoOccupied(key,activeTemplateDraftId))}
+  <section class="video-picker video-marked"></section>
   <div class="admin-create-footer">${btn('下一步，填写表单','create-next','blue')}</div></section>${templateDraftBox()}</div>`;
- content.onchange=event=>{
-  if(!event.target.matches('[data-video-template-pick]'))return;
-  const asset=window.VIDEO_FILES.get(event.target.value);
-  createFile=asset?{name:asset.name,videoKey:asset.key}:null;
+ const next=content.querySelector('[data-admin-action=create-next]');
+ next.disabled=!available;
+ window.VIDEO_FILES.picker(content.querySelector('.video-picker'),selected,key=>videoOccupied(key,activeTemplateDraftId),asset=>{
+  createFile={name:asset.name,videoKey:asset.key};
   creatingTemplate=null;activeTemplateDraftId=null;createStep=1;
-  renderVideoCreate();
- };
- content.querySelector('[data-admin-action=create-next]').disabled=!available;
- window.VIDEO_FILES.hydrate(content);
+  next.disabled=false;
+ });
 }
 function createNext(){
  if(!createFile||createFile.uploading){toast(createFile?.uploading?'素材正在上传，请稍候':createType==='video'?'请先选择视频文件':'请先选择本地素材');return;}
  const isVideo=createType==='video';
- if(isVideo&&(!window.VIDEO_FILES.get(createFile.videoKey)?.fileName||videoOccupied(createFile.videoKey,activeTemplateDraftId))){
+ if(isVideo&&(!window.VIDEO_FILES.available(createFile.videoKey)||videoOccupied(createFile.videoKey,activeTemplateDraftId))){
   toast('该视频不可选，请返回重新选择');return;
  }
  creatingTemplate=creatingTemplate||{

@@ -2,26 +2,44 @@
 .video-marked,[data-admin-go="video-files"]{position:relative}
 .video-change-dot{position:absolute;right:7px;top:7px;width:8px;height:8px;background:#ed2727;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #ed2727}
 .video-page-heading,.video-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.video-page-heading{justify-content:space-between}
 .video-page-heading h2{margin:0}
 .video-toolbar{width:max-content;padding-right:23px}
-.video-environments button{margin:0}
-.video-files-table th,.video-files-table td{text-align:left}
+.video-files-table th,.video-files-table td,.video-options th,.video-options td{text-align:left;overflow-wrap:anywhere;padding-inline:10px}
+.video-files-table th:nth-last-child(2) .video-change-dot{right:12px}
 .video-list-preview{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
-.video-list-preview video{width:105px;height:64px;border-radius:5px;background:#26262a}
+.video-list-preview video{width:42%;max-width:105px;flex:none;height:64px;border-radius:5px;background:#26262a}
 .video-file-form{display:grid;gap:18px;max-width:660px}
 .video-input-label{display:grid;gap:7px;color:#606266}
-.video-input-label input,.video-input-label select{min-height:36px;width:100%;padding:7px 10px;border:1px solid #dcdfe6;border-radius:5px;background:#fff;color:#303133;font:inherit}
+.video-input-label input{min-height:36px;width:100%;padding:7px 10px;border:1px solid #dcdfe6;border-radius:5px;background:#fff;color:#303133;font:inherit}
 .video-input-label input[type="file"]{padding:7px}
 .video-range-inputs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .video-current-file,.video-picker-preview{display:flex;align-items:center;gap:12px;color:#606266;overflow-wrap:anywhere}
-.video-current-file video,.video-picker-preview video,.video-source-fields video{width:180px;max-width:100%;max-height:135px;border-radius:5px;background:#26262a}
-.video-switch{display:flex;align-items:center;gap:10px;width:max-content;padding-right:24px}
-.video-switch .video-change-dot{top:0}
-.video-picker{padding:20px;background:#f8f9fc;border:1px solid #e1e5ee;border-radius:8px}
-.video-picker h3{margin:0 0 12px}
-.video-picker .video-input-label{max-width:560px}
-.video-picker-preview{margin-top:14px}
+.video-current-file video,.video-source-fields video{width:180px;max-width:100%;max-height:135px;border-radius:5px;background:#26262a}
+.video-switch{display:flex;align-items:center;gap:9px;width:max-content;cursor:pointer}
+.video-switch .admin-resource-switch[role=switch]:checked{background:var(--ad-blue)}
+.video-switch:has(:checked){color:#176abf}
+.video-switch:has(:disabled),.video-switch input[role=switch]:disabled{cursor:not-allowed;color:#909399}
+.video-switch .admin-resource-switch[role=switch]:disabled{background:#dcdfe6}
+.video-picker{padding:18px 20px 14px;background:#f8f9fc;border:1px solid #e1e5ee;border-radius:8px}
+.video-picker-heading,.video-results{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.video-picker-heading{margin-bottom:14px}
+.video-picker h3{margin:0}
+.video-search{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #dcdfe6;background:white;border-radius:5px;color:#8a94a6;width:320px;max-width:60%}
+.video-search:focus-within{border-color:var(--ad-blue)}
+.video-search input{min-width:0;flex:1;height:34px;border:0;outline:none;background:transparent;color:#303133;font:inherit}
+.video-options{background:white}
+.video-options td{height:40px;padding-block:7px;color:#505665}
+.video-options td label{display:flex;align-items:center;gap:9px;cursor:inherit}
+.video-options input{margin:0;accent-color:var(--ad-blue);cursor:inherit;flex:none}
+.video-options tbody tr:not(.unavailable):has(input){cursor:pointer}
+.video-options .unavailable td{color:#9398a4;cursor:not-allowed;background:#fafbfc}
+.video-options tr:has(:checked) td{background:#eaf4ff;color:#145da6}
+.video-options td[colspan]{text-align:center;height:76px}
+.video-results{font-size:13px;color:#606266;margin-top:12px}
+.video-results .admin-pagination{padding:0;gap:6px}
+.video-picker-preview:not(:empty){margin-top:12px;border-top:1px solid #e1e5ee;padding-top:12px;line-height:1.8}
+.video-picker-preview video{width:160px;height:90px;border-radius:5px;background:#26262a}
+.video-picker-preview strong{color:#303133}
 .video-source-fields .admin-form-row{margin-bottom:12px}
 .video-source-fields input[readonly]{background:#f5f7fa;color:#606266}
 .video-source-fields .video-change-dot{right:12px;top:12px}

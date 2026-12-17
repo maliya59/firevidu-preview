@@ -3,6 +3,8 @@
  const storageKey = 'firevidu-video-files-v262';
  const videoTypes = {mp4:'video/mp4', mov:'video/quicktime'};
  const previewOnly = Boolean(window.SHARE_PREVIEW?.sessionOnly);
+ // The production preview has a separate URL. There is no environment selector in the list.
+ const productionView = !previewOnly && new URLSearchParams(location.search).get('environment') === 'production';
  const mediaUrls = new Map();
  const pendingMedia = new Map();
  let previewRecords;
@@ -29,6 +31,11 @@
  }
  const range = asset => asset.min === asset.max ? `${asset.min} 张` : `${asset.min}–${asset.max} 张`;
  const get = key => load().find(item => item.key === key);
+ const catalog = () => load().filter(asset => !productionView || asset.production);
+ const available = key => {
+  const asset = get(key);
+  return Boolean(asset?.fileName && (!productionView || asset.production));
+ };
  function legacy(row, file, key) {
   const existing = get(key);
   if (existing) return existing;
@@ -92,7 +99,6 @@
     <label class="video-input-label">最少选择张数<input name="min" type="number" min="1" step="1" value="${asset.min}" required></label>
     <label class="video-input-label">最多选择张数<input name="max" type="number" min="1" step="1" value="${asset.max}" required></label>
    </div>
-   <label class="video-switch video-marked">${mark('同步到生产环境')}<input role="switch" class="admin-resource-switch" name="production" type="checkbox" ${asset.production ? 'checked' : ''}>同步到生产环境</label>
   </form>`,btn('取消','close')+btn('保存','save','blue'));
   const drawer = api.root.querySelector('.admin-drawer');
   const form = drawer.querySelector('form');
@@ -103,7 +109,6 @@
    const fields = form.elements;
    const name = fields.name.value.trim(), videoId = fields.videoId.value.trim();
    const min = fields.min.valueAsNumber, max = fields.max.valueAsNumber;
-   const production = fields.production.checked;
    const upload = fields.file.files[0];
    if (!name || !videoId) { api.toast('请填写视频名称和视频 ID'); return; }
    if (load().some(item => item.key !== key && item.videoId === videoId)) { api.toast('视频 ID 已存在，请换一个'); return; }
@@ -113,7 +118,7 @@
    if (upload && (!upload.size || !Object.hasOwn(videoTypes, extension))) { api.toast('请选择有效的 MP4 或 MOV 文件'); return; }
    saveButton.disabled = true;
    try {
-    const next = {...asset, key:key || crypto.randomUUID(), name, videoId, min, max, production};
+    const next = {...asset, key:key || crypto.randomUUID(), name, videoId, min, max};
     if (upload) {
      next.mediaKey = crypto.randomUUID();
      next.fileName = upload.name;
@@ -124,6 +129,7 @@
     }
     if (!drawer.isConnected) return;
     if (load().some(item => item.key !== key && item.videoId === videoId)) { api.toast('视频 ID 已存在，请换一个'); return; }
+    if (editing) next.production = Boolean(get(key)?.production);
     save(next);
     api.closeOverlays();
     api.go('video-files');
@@ -170,49 +176,144 @@
   };
   drawer.querySelector('[data-video-action=close]').onclick = api.closeOverlays;
  }
- let production = false;
+ function syncSwitch(asset) {
+  const blocked = !asset.production && (!asset.fileName || !asset.videoId);
+  return `<label class="video-switch" ${blocked ? 'title="请先编辑并补齐视频文件和视频 ID"' : ''}>
+   <input role="switch" class="admin-resource-switch" type="checkbox" data-video-sync="${esc(asset.key)}"
+    aria-label="同步到生产环境 ${esc(asset.name)} ${esc(asset.videoId)}" ${asset.production ? 'checked' : ''} ${blocked ? 'disabled' : ''}>
+   <span>${asset.production ? '已同步' : '未同步'}</span>
+  </label>`;
+ }
+ function updateSync(input) {
+  const asset = get(input.dataset.videoSync);
+  if (!asset || (input.checked && (!asset.fileName || !asset.videoId))) {
+   input.checked = Boolean(asset?.production);
+   window.ADMIN_UI.toast('请先补齐视频文件和视频 ID');
+   return;
+  }
+  try {
+   save({...asset, production:input.checked});
+   input.nextElementSibling.textContent = input.checked ? '已同步' : '未同步';
+  } catch {
+   input.checked = Boolean(asset.production);
+   window.ADMIN_UI.toast('同步状态保存失败，请重试');
+  }
+ }
  function renderList(container, occupied) {
-  const items = load().filter(asset => !production || asset.production);
+  const items = catalog();
   container.onclick = event => {
+   if (productionView) return;
    const button = event.target.closest('[data-video-action]');
    if (!button) return;
    const action = button.dataset.videoAction;
    if (action === 'package') openPackage();
    if (action === 'new') openForm();
    if (action === 'edit') openForm(button.dataset.videoKey);
-   if (action === 'testing' || action === 'production') {
-    production = action === 'production';
-    renderList(container, occupied);
-   }
   };
-  container.innerHTML = `<div class="video-page-heading"><h2>视频文件</h2>
-   <div class="video-environments workspace-switch" role="group" aria-label="环境演示">
-    ${btn('测试环境','testing','',`aria-pressed="${!production}"`)}${btn('生产环境','production','',`aria-pressed="${production}"`)}
-   </div></div>
-   ${production ? '' : `<div class="video-toolbar video-marked">${mark('上传资源包和新增视频文件')}${btn('上传资源包','package')}${btn('新增视频文件','new','blue')}</div>`}
+  container.innerHTML = `<div class="video-page-heading"><h2>视频文件</h2></div>
+   ${productionView ? '' : `<div class="video-toolbar video-marked">${mark('上传资源包和新增视频文件')}${btn('上传资源包','package')}${btn('新增视频文件','new','blue')}</div>`}
    <table class="admin-table video-files-table" aria-label="视频文件列表">
-    <thead><tr><th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>模板使用状态</th>${production ? '' : '<th>生产环境</th><th>操作</th>'}</tr></thead>
-    <tbody>${items.length ? items.map(asset => `<tr><td>${esc(asset.name)}</td><td>${esc(asset.videoId)}</td>
-     <td><div class="video-list-preview">${media(asset)}<span>${esc(asset.fileName || '原视频未保存')}</span></div></td>
+    <colgroup><col><col><col style="width:22%"><col style="width:12%"><col style="width:13%">${productionView ? '' : '<col style="width:154px"><col style="width:80px">'}</colgroup>
+    <thead><tr><th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>模板使用状态</th>${productionView ? '' : `<th class="video-marked">同步到生产环境${mark('在列表直接切换同步状态')}</th><th>操作</th>`}</tr></thead>
+    <tbody>${items.length ? items.map(asset => `<tr><td>${esc(asset.name)}</td><td>${esc(asset.videoId) || '—'}</td>
+     <td><div class="video-list-preview"><span>${esc(asset.fileName || '原视频未保存')}</span></div></td>
      <td>${range(asset)}</td><td>${occupied(asset.key) ? '已使用' : '未使用'}</td>
-     ${production ? '' : `<td>${asset.production ? '已同步' : '未同步'}</td><td>${btn('编辑','edit','link',`data-video-key="${esc(asset.key)}" aria-label="编辑 ${esc(asset.name)}"`)}</td>`}</tr>`).join('') : `<tr><td colspan="${production ? 5 : 7}">暂无视频文件</td></tr>`}</tbody>
-   </table>${production ? '<p class="admin-muted">生产环境列表演示</p>' : ''}`;
-  hydrate(container);
+     ${productionView ? '' : `<td>${syncSwitch(asset)}</td><td>${btn('编辑','edit','link',`data-video-key="${esc(asset.key)}" aria-label="编辑 ${esc(asset.name)}"`)}</td>`}</tr>`).join('') : `<tr><td colspan="${productionView ? 5 : 7}">暂无视频文件</td></tr>`}</tbody>
+   </table>`;
+  const table = container.querySelector('.video-files-table');
+  table.onchange = event => {
+   if (event.target.matches('[data-video-sync]')) updateSync(event.target);
+  };
+  // Load video data only as the rows approach the visible part of the table.
+  const previews = new IntersectionObserver(entries => {
+   for (const {target,isIntersecting} of entries) {
+    if (!isIntersecting || !target.isConnected) continue;
+    previews.unobserve(target);
+    const asset = items[target.closest('tr').sectionRowIndex];
+    target.insertAdjacentHTML('afterbegin',media(asset));
+    hydrate(target);
+   }
+  }, {rootMargin:'160px'});
+  table.querySelectorAll('.video-list-preview').forEach(node => previews.observe(node));
  }
- function picker(selected, occupied) {
-  const items = load();
-  return `<section class="video-picker video-marked">${mark('从视频文件列表选择')}
-   <h3>选择视频文件</h3>
-   <label class="video-input-label"><select aria-label="选择视频文件" data-video-template-pick>
-    <option value="">请选择视频文件</option>
-    ${items.map(asset => {
-     const used = occupied(asset.key);
-     return `<option value="${esc(asset.key)}" ${asset.key === selected ? 'selected' : ''} ${used || !asset.fileName ? 'disabled' : ''}>${esc(asset.name)}（${esc(asset.videoId)}） · ${range(asset)}${used ? ' · 已使用' : !asset.fileName ? ' · 缺少视频文件' : ''}</option>`;
-    }).join('')}
-   </select></label>
-   ${!items.some(asset => asset.fileName && !occupied(asset.key)) ? '<p class="admin-muted">没有可选视频，请先到「视频文件」新增。</p>' : ''}
-   ${get(selected)?.fileName ? `<div class="video-picker-preview">${media(get(selected))}<span>${esc(get(selected).fileName)}</span></div>` : ''}
-  </section>`;
+ function picker(panel, selected, occupied, onSelect) {
+  const pageSize = 10;
+  const items = catalog().map(asset => ({
+   asset, reason:occupied(asset.key) ? '已使用' : !asset.fileName ? '缺少视频文件' : '',
+   search:`${asset.name} ${asset.videoId}`.toLowerCase()
+  })).sort((a,b) => Boolean(a.reason) - Boolean(b.reason));
+  const index = items.findIndex(item => item.asset.key === selected && !item.reason);
+  let choice = items[index]?.asset;
+  let page = index < 0 ? 1 : Math.floor(index / pageSize) + 1;
+  panel.innerHTML = `${mark('搜索并选择视频文件')}
+   <div class="video-picker-heading"><h3>选择视频文件</h3>
+    <label class="video-search">
+     <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+     <input type="search" aria-label="搜索视频名称或 ID" placeholder="搜索视频名称或 ID" autocomplete="off">
+    </label>
+   </div>
+   <table class="admin-table video-options" aria-label="选择视频文件">
+    <colgroup><col style="width:25%"><col style="width:20%"><col><col style="width:16%"><col style="width:14%"></colgroup>
+    <thead><tr><th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>使用状态</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <div class="video-results"><span role="status"></span><div class="admin-pagination"></div></div>
+   <div class="video-picker-preview"></div>`;
+  const search = panel.querySelector('input[type=search]');
+  const body = panel.querySelector('tbody');
+  const pager = panel.querySelector('.admin-pagination');
+  const summary = panel.querySelector('[role=status]');
+  const preview = panel.querySelector('.video-picker-preview');
+  function renderPreview() {
+   preview.innerHTML = choice ? `${media(choice)}<div>已选 <strong>${esc(choice.name)}</strong><br>${esc(choice.videoId)} · ${range(choice)}</div>` : '';
+   hydrate(preview);
+  }
+  function renderPage() {
+   const query = search.value.trim().toLowerCase();
+   const results = query ? items.filter(item=>item.search.includes(query)) : items;
+   const total = results.length;
+   const pages = Math.max(1, Math.ceil(total / pageSize));
+   page = Math.max(1,Math.min(page,pages));
+   const start = (page - 1) * pageSize;
+   body.innerHTML = results.slice(start,start + pageSize).map(({asset,reason}) => `
+    <tr class="${reason ? 'unavailable' : ''}">
+     <td><label><input type="radio" name="video-choice" data-video-template-pick value="${esc(asset.key)}"
+       aria-label="${esc(asset.name)} ${esc(asset.videoId)}" ${reason ? 'disabled' : ''} ${choice?.key === asset.key ? 'checked' : ''}>${esc(asset.name)}</label></td>
+     <td>${esc(asset.videoId) || '—'}</td><td>${esc(asset.fileName) || '—'}</td><td>${range(asset)}</td>
+     <td>${reason || '可选择'}</td>
+    </tr>`).join('') || `<tr><td colspan="5">${query ? '未找到匹配的视频，请更换名称或 ID' : productionView ? '暂无已同步视频' : '暂无视频，请先到「视频文件」新增'}</td></tr>`;
+   summary.textContent = total && !results.some(item=>!item.reason)
+    ? (query ? '匹配的视频均不可选' : productionView ? '没有可选视频' : '没有可选视频，请先到「视频文件」新增。') : `共 ${total} 条`;
+   const turn = (target, text, label) => `<button type="button" data-video-page="${target}" aria-label="${label}"
+    ${target === page ? 'aria-current="page" class="active"' : ''} ${target < 1 || target > pages ? 'disabled' : ''}>${text}</button>`;
+   const numbers = [];
+   for (let n = 1; n <= pages; n++) {
+    if (n === 1 || n === pages || Math.abs(n-page) <= 2) numbers.push(turn(n,n,`第 ${n} 页`));
+    else if (n === page - 3 || n === page + 3) numbers.push('<span>…</span>');
+   }
+   pager.innerHTML = pages > 1 ? turn(page-1,'‹','上一页') + numbers.join('') + turn(page+1,'›','下一页') : '';
+  }
+  search.oninput = () => { page = 1; renderPage(); };
+  pager.onclick = event => {
+   const button = event.target.closest('button[data-video-page]');
+   if (!button || button.disabled) return;
+   page = Number(button.dataset.videoPage);
+   renderPage();
+  };
+  body.onclick = event => {
+   if (event.target.closest('label,input')) return;
+   event.target.closest('tr')?.querySelector('input:enabled')?.click();
+  };
+  body.onchange = event => {
+   if (!event.target.matches('[data-video-template-pick]:enabled')) return;
+   const item = items.find(item => item.asset.key === event.target.value);
+   if (!item || item.reason || occupied(item.asset.key)) return;
+   choice = item.asset;
+   onSelect(choice);
+   renderPreview();
+  };
+  renderPage();
+  renderPreview();
  }
- window.VIDEO_FILES = {get, legacy, mark, range, media, hydrate, renderList, picker};
+ window.VIDEO_FILES = {get, available, legacy, mark, range, media, hydrate, renderList, picker};
 })();
