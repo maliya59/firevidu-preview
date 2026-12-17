@@ -65,7 +65,7 @@ window.fetch=async(input,options={})=>{
 window.addEventListener('pagehide',event=>{if(!event.persisted)for(const url of previewUploads)URL.revokeObjectURL(url);});
 document.addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(()=>updateImageNotice()).observe(document.querySelector('#screen')||document.body,{childList:true,subtree:true});
- const tag=document.querySelector('.local-tag');if(tag)tag.textContent='分享预览 V2.6.1';
+ const tag=document.querySelector('.local-tag');if(tag)tag.textContent='分享预览 V2.6.2';
  document.querySelectorAll('.version-link').forEach(link=>link.remove());
  const link=document.createElement('a');link.href=new URL('文档/index.html',base).href;link.textContent='完整文档';link.className='version-link';link.target='_blank';link.rel='noopener';document.querySelector('.tool-right')?.prepend(link);
 });
