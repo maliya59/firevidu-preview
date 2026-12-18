@@ -31,22 +31,22 @@
  }
  const range = asset => asset.min === asset.max ? `${asset.min} 张` : `${asset.min}–${asset.max} 张`;
  const get = key => load().find(item => item.key === key);
- const catalog = () => load().filter(asset => !productionView || asset.production);
- const available = key => {
-  const asset = get(key);
-  return Boolean(asset?.fileName && (!productionView || asset.production));
- };
+ const hasSource = asset => Boolean(asset?.fileName && (asset.mediaKey || asset.url));
+ const inCatalog = asset => hasSource(asset) && (!productionView || asset.production);
+ const catalog = () => load().filter(inCatalog);
+ const available = key => inCatalog(get(key));
  function legacy(row, file, key) {
   const existing = get(key);
-  if (existing) return existing;
+  if (hasSource(existing)) return existing;
   const entries = row.videoEntries?.length || row.entries?.length;
   const min = row.selectionMode === 'entry' && entries ? entries : Number(row.min) || 1;
   const max = row.selectionMode === 'entry' && entries ? entries : Number(row.max) || min;
   const rawUrl = file?.url || row.videoUrl || '';
   const url = /^(?:\.?\/?)(?:uploads|assets)\/[a-zA-Z0-9._-]+$/.test(rawUrl) ? rawUrl.replace(/^\//, '') : '';
+  if (!url) return null;
   if (row.id === 989900002 && url === sampleFile) return get('video-example');
   const asset = {key, videoId:row.videoId || '', name:row.name || file?.name?.replace(/\.[^.]+$/, '') || '旧视频',
-   fileName:url ? (file?.name || url.split('/').at(-1)) : '', url, min, max:Math.max(min,max), production:false};
+   fileName:file?.name || url.split('/').at(-1), url, min, max:Math.max(min,max), production:false};
   try { save(asset); } catch {}
   return asset;
  }
@@ -82,6 +82,78 @@
  function media(asset) {
   return asset?.mediaKey ? `<video controls muted playsinline preload="metadata" data-video-media="${esc(asset.mediaKey)}" aria-label="视频预览"></video>`
    : asset?.url ? `<video controls muted playsinline preload="metadata" src="${esc(asset.url)}" aria-label="视频预览"></video>` : '';
+ }
+ // Cache small stills by the media itself, so renaming keeps a cover and replacing a file invalidates it.
+ const covers = new Map();
+ async function extractCover(asset) {
+  let url = asset.mediaKey ? mediaUrls.get(asset.mediaKey) : asset.url;
+  let temporary;
+  if (!url && asset.mediaKey && !previewOnly) {
+   const file = await mediaRequest('readonly', store => store.get(asset.mediaKey));
+   if (file) url = temporary = URL.createObjectURL(file);
+  }
+  if (!url) return '';
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  let timer;
+  try {
+   const ready = await new Promise(resolve => {
+    timer = setTimeout(() => resolve(false), 8000);
+    video.onerror = () => resolve(false);
+    video.onloadedmetadata = () => {
+     if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration)) return resolve(false);
+     // Skip the black lead-in often found at the very start of a clip.
+     video.currentTime = Math.min(0.3, video.duration / 2);
+    };
+    video.onseeked = () => resolve(true);
+    video.src = url;
+   });
+   if (!ready) return '';
+   const canvas = document.createElement('canvas');
+   const scale = Math.min(1, 176 / Math.max(video.videoWidth, video.videoHeight));
+   canvas.width = Math.max(1,Math.round(video.videoWidth * scale));
+   canvas.height = Math.max(1,Math.round(video.videoHeight * scale));
+   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+   return canvas.toDataURL('image/jpeg',0.86);
+  } finally {
+   clearTimeout(timer);
+   video.onloadedmetadata = video.onseeked = video.onerror = null;
+   video.removeAttribute('src');
+   video.load();
+   if (temporary) URL.revokeObjectURL(temporary);
+  }
+ }
+ function showCovers(body, rows) {
+  const slots = [...body.querySelectorAll('.video-option-cover')];
+  let next = 0;
+  async function worker() {
+   while (next < slots.length) {
+    const i = next++, slot = slots[i];
+    if (!slot.isConnected) return;
+    const {asset} = rows[i];
+    const source = asset.mediaKey || asset.url;
+    if (!source) continue;
+    if (!covers.has(source)) {
+     if (covers.size >= 150) covers.delete(covers.keys().next().value);
+     covers.set(source, extractCover(asset).catch(() => ''));
+    }
+    const cover = await covers.get(source);
+    if (!cover) covers.delete(source);
+    if (!slot.isConnected) return;
+    if (cover) {
+     const image = new Image();
+     image.alt = asset.name + '的视频封面';
+     image.src = cover;
+     slot.replaceChildren(image);
+    } else {
+     slot.textContent = asset.fileName.split('.').pop().toUpperCase();
+     slot.title = '浏览器无法提取该视频的封面';
+    }
+   }
+  }
+  for (let i=0; i<3; i++) worker();
  }
  function openForm(key) {
   const editing = Boolean(key);
@@ -216,7 +288,7 @@
     <colgroup><col><col><col style="width:22%"><col style="width:12%"><col style="width:13%">${productionView ? '' : '<col style="width:154px"><col style="width:80px">'}</colgroup>
     <thead><tr><th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>模板使用状态</th>${productionView ? '' : `<th class="video-marked">同步到生产环境${mark('在列表直接切换同步状态')}</th><th>操作</th>`}</tr></thead>
     <tbody>${items.length ? items.map(asset => `<tr><td>${esc(asset.name)}</td><td>${esc(asset.videoId) || '—'}</td>
-     <td><div class="video-list-preview"><span>${esc(asset.fileName || '原视频未保存')}</span></div></td>
+     <td><div class="video-list-preview"><span>${esc(asset.fileName)}</span></div></td>
      <td>${range(asset)}</td><td>${occupied(asset.key) ? '已使用' : '未使用'}</td>
      ${productionView ? '' : `<td>${syncSwitch(asset)}</td><td>${btn('编辑','edit','link',`data-video-key="${esc(asset.key)}" aria-label="编辑 ${esc(asset.name)}"`)}</td>`}</tr>`).join('') : `<tr><td colspan="${productionView ? 5 : 7}">暂无视频文件</td></tr>`}</tbody>
    </table>`;
@@ -239,27 +311,35 @@
  function picker(panel, selected, occupied, onSelect) {
   const pageSize = 10;
   const items = catalog().map(asset => ({
-   asset, reason:occupied(asset.key) ? '已使用' : !asset.fileName ? '缺少视频文件' : '',
+   asset, reason:occupied(asset.key) ? '已使用' : '',
    search:`${asset.name} ${asset.videoId}`.toLowerCase()
   })).sort((a,b) => Boolean(a.reason) - Boolean(b.reason));
   const index = items.findIndex(item => item.asset.key === selected && !item.reason);
   let choice = items[index]?.asset;
   let page = index < 0 ? 1 : Math.floor(index / pageSize) + 1;
-  panel.innerHTML = `${mark('搜索并选择视频文件')}
+  panel.innerHTML = `${mark('查看视频封面，按可用状态、名称或 ID 筛选')}
    <div class="video-picker-heading"><h3>选择视频文件</h3>
+    <label class="video-availability">可用状态
+     <select aria-label="可用状态">
+      <option value="">全部</option>
+      <option value="available">可用</option>
+      <option value="used">已使用</option>
+     </select>
+    </label>
     <label class="video-search">
      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
      <input type="search" aria-label="搜索视频名称或 ID" placeholder="搜索视频名称或 ID" autocomplete="off">
     </label>
    </div>
    <table class="admin-table video-options" aria-label="选择视频文件">
-    <colgroup><col style="width:25%"><col style="width:20%"><col><col style="width:16%"><col style="width:14%"></colgroup>
-    <thead><tr><th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>使用状态</th></tr></thead>
+    <colgroup><col style="width:32%"><col style="width:18%"><col><col style="width:16%"><col style="width:13%"></colgroup>
+    <thead><tr><th>视频封面与名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>使用状态</th></tr></thead>
     <tbody></tbody>
    </table>
    <div class="video-results"><span role="status"></span><div class="admin-pagination"></div></div>
    <div class="video-picker-preview"></div>`;
   const search = panel.querySelector('input[type=search]');
+  const availability = panel.querySelector('.video-availability select');
   const body = panel.querySelector('tbody');
   const pager = panel.querySelector('.admin-pagination');
   const summary = panel.querySelector('[role=status]');
@@ -270,20 +350,27 @@
   }
   function renderPage() {
    const query = search.value.trim().toLowerCase();
-   const results = query ? items.filter(item=>item.search.includes(query)) : items;
+   const status = availability.value;
+   const results = items.filter(item => (!status || status === (item.reason ? 'used' : 'available'))
+    && item.search.includes(query));
+   const emptyText = !items.length ? (productionView ? '暂无已同步视频' : '暂无视频，请先到「视频文件」新增')
+    : query ? '未找到匹配的视频，请调整搜索或筛选条件'
+    : status === 'used' ? '暂无已使用的视频' : '暂无可用视频';
    const total = results.length;
    const pages = Math.max(1, Math.ceil(total / pageSize));
    page = Math.max(1,Math.min(page,pages));
    const start = (page - 1) * pageSize;
-   body.innerHTML = results.slice(start,start + pageSize).map(({asset,reason}) => `
+   const pageItems = results.slice(start,start + pageSize);
+   body.innerHTML = pageItems.map(({asset,reason}) => `
     <tr class="${reason ? 'unavailable' : ''}">
      <td><label><input type="radio" name="video-choice" data-video-template-pick value="${esc(asset.key)}"
-       aria-label="${esc(asset.name)} ${esc(asset.videoId)}" ${reason ? 'disabled' : ''} ${choice?.key === asset.key ? 'checked' : ''}>${esc(asset.name)}</label></td>
-     <td>${esc(asset.videoId) || '—'}</td><td>${esc(asset.fileName) || '—'}</td><td>${range(asset)}</td>
-     <td>${reason || '可选择'}</td>
-    </tr>`).join('') || `<tr><td colspan="5">${query ? '未找到匹配的视频，请更换名称或 ID' : productionView ? '暂无已同步视频' : '暂无视频，请先到「视频文件」新增'}</td></tr>`;
-   summary.textContent = total && !results.some(item=>!item.reason)
-    ? (query ? '匹配的视频均不可选' : productionView ? '没有可选视频' : '没有可选视频，请先到「视频文件」新增。') : `共 ${total} 条`;
+       aria-label="${esc(asset.name)} ${esc(asset.videoId)}" ${reason ? 'disabled' : ''} ${choice?.key === asset.key ? 'checked' : ''}>
+       <span class="video-option-cover">加载中</span><span>${esc(asset.name)}</span></label></td>
+     <td>${esc(asset.videoId) || '—'}</td><td>${esc(asset.fileName)}</td><td>${range(asset)}</td>
+     <td>${reason || '可用'}</td>
+    </tr>`).join('') || `<tr><td colspan="5">${emptyText}</td></tr>`;
+   showCovers(body, pageItems);
+   summary.textContent = `共 ${total} 条`;
    const turn = (target, text, label) => `<button type="button" data-video-page="${target}" aria-label="${label}"
     ${target === page ? 'aria-current="page" class="active"' : ''} ${target < 1 || target > pages ? 'disabled' : ''}>${text}</button>`;
    const numbers = [];
@@ -293,7 +380,7 @@
    }
    pager.innerHTML = pages > 1 ? turn(page-1,'‹','上一页') + numbers.join('') + turn(page+1,'›','下一页') : '';
   }
-  search.oninput = () => { page = 1; renderPage(); };
+  search.oninput = availability.onchange = () => { page = 1; renderPage(); };
   pager.onclick = event => {
    const button = event.target.closest('button[data-video-page]');
    if (!button || button.disabled) return;
