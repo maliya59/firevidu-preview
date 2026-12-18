@@ -63,7 +63,7 @@
  }
  const visibleVersion = asset => productionView && asset?.liveVideo ? {...asset.liveVideo, production:true} : asset;
  const range = asset => asset.min === asset.max ? `${asset.min} 张` : `${asset.min}–${asset.max} 张`;
- const get = key => visibleVersion(load().find(item => item.key === key));
+ const get = key => visibleVersion(load().find(item => item.key === key && !item.deleted));
  const hasSource = asset => Boolean(asset?.fileName && (asset.mediaKey || asset.url));
  const inCatalog = asset => hasSource(asset) && (!productionView || asset.production);
  const catalog = () => load().filter(inCatalog).map(visibleVersion);
@@ -209,10 +209,10 @@
     <label class="video-input-label">最多选择张数<input name="max" type="number" min="1" step="1" value="${asset.max}" required></label>
    </div>
    <div class="video-input-label">
-    <span class="video-attachment-title video-marked">资源文件${mark('可随视频保存一个资源文件')}</span>
+    <span class="video-attachment-title video-marked">上传资源包${mark('保存后可在视频列表下载该资源包')}</span>
     <div class="video-attachment">
-     <input type="file" name="attachment" aria-label="资源文件" hidden>
-     <button type="button" class="video-attachment-box" aria-label="选择资源文件"></button>
+     <input type="file" name="attachment" aria-label="资源包" hidden>
+     <button type="button" class="video-attachment-box" aria-label="选择资源包"></button>
      <span class="video-attachment-name" aria-live="polite"></span>
      ${btn('移除','remove-attachment','link','hidden')}
     </div>
@@ -234,7 +234,7 @@
    attachment = file;
    attachmentName.textContent = file?.name || '';
    remove.hidden = !file;
-   box.title = file ? '替换资源文件' : '选择资源文件';
+   box.title = file ? '替换资源包' : '选择资源包';
    box.setAttribute('aria-label', box.title);
    box.classList.toggle('has-file', Boolean(file));
    box.innerHTML = file
@@ -251,7 +251,7 @@
    event.preventDefault();
    const {files, items} = event.dataTransfer;
    if (files.length !== 1 || items[0]?.webkitGetAsEntry?.()?.isDirectory) {
-    api.toast('请选择一个资源文件');
+    api.toast('请选择一个资源包');
     return;
    }
    attachmentInput.value = '';
@@ -293,6 +293,7 @@
      else await mediaRequest('readwrite', store => store.put(file, next.mediaKey));
     }
     if (!drawer.isConnected) return;
+    if (editing && !get(key)) { api.closeOverlays(); api.toast('该视频已删除'); return; }
     if (duplicateId()) { api.toast('视频 ID 已存在，请换一个'); return; }
     save(next);
     api.closeOverlays();
@@ -308,9 +309,9 @@
   drawer.querySelector('[data-video-action=close]').onclick = api.closeOverlays;
   hydrate(drawer);
  }
- function openPackage() {
+ function openConfigUpload() {
   const api = window.ADMIN_UI;
-  api.openDrawer('上传资源包', `<div class="video-package-drop admin-create-drop" data-video-package-drop>
+  api.openDrawer('上传配置文件', `<div class="video-package-drop admin-create-drop" data-video-package-drop>
    <span class="cloud">☁</span><strong>将文件拖到这里，或点击选择文件</strong>
    ${btn('选择文件','package-select','blue')}<span data-video-package-name></span>
   </div><input type="file" data-video-package-input hidden>`,btn('取消','close')+btn('确认上传','package-submit','blue','disabled'));
@@ -330,15 +331,88 @@
   drop.ondragover = event => event.preventDefault();
   drop.ondrop = event => {
    event.preventDefault();
-   if (event.dataTransfer.files.length !== 1) { api.toast('请一次选择一个资源包'); return; }
+   if (event.dataTransfer.files.length !== 1) { api.toast('请一次选择一个配置文件'); return; }
    select(event.dataTransfer.files[0]);
   };
   submit.onclick = () => {
    if (!selected) return;
    api.closeOverlays();
-   api.toast('已确认上传资源包（原型演示）');
+   api.toast('已确认上传配置文件（原型演示）');
   };
   drawer.querySelector('[data-video-action=close]').onclick = api.closeOverlays;
+ }
+ async function downloadResource(key) {
+  const pack = get(key)?.attachment;
+  const api = window.ADMIN_UI;
+  if (!pack) { api.toast('该视频未上传资源包'); return; }
+  try {
+   const file = pack instanceof Blob ? pack : await mediaRequest('readonly', store => store.get(pack.mediaKey));
+   if (!(file instanceof Blob)) { api.toast('未找到资源包，请重新上传'); return; }
+   const link = document.createElement('a');
+   link.href = URL.createObjectURL(file);
+   link.download = pack.name;
+   document.body.append(link);
+   link.click();
+   link.remove();
+   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  } catch { api.toast('资源包下载失败，请重试'); }
+ }
+ // The test copy and the last successful sync can point to different files.
+ function releaseFiles(asset, remaining) {
+  const versions = item => [item, item.liveVideo, item.pendingVideo].filter(Boolean);
+  const keys = item => versions(item).flatMap(copy => [copy.mediaKey, copy.attachment?.mediaKey]).filter(Boolean);
+  const unused = new Set(keys(asset));
+  for (const item of remaining) for (const key of keys(item)) unused.delete(key);
+  for (const key of unused) {
+   if (mediaUrls.has(key)) URL.revokeObjectURL(mediaUrls.get(key));
+   mediaUrls.delete(key);
+   covers.delete(key);
+  }
+  if (!previewOnly && unused.size) {
+   mediaRequest('readwrite', store => {
+    let request;
+    for (const key of unused) request = store.delete(key);
+    return request;
+   }).catch(() => window.ADMIN_UI.toast('视频已删除，本地文件清理失败'));
+  }
+ }
+ function deleteVideo(key, occupied) {
+  const api = window.ADMIN_UI;
+  const blocked = () => {
+   if (!occupied(key)) return false;
+   api.toast('该视频正被模板或草稿使用，请先解除关联再删除');
+   return true;
+  };
+  const asset = get(key);
+  if (!asset || blocked()) return;
+  const both = asset.production || asset.syncDueAt;
+  const message = both
+   ? `确认从测试环境和生产环境同时删除「${asset.name}」及其资源包？此操作无法撤销。`
+   : `确认删除「${asset.name}」及其资源包？此操作无法撤销。`;
+  api.confirmAction('删除视频文件',message,() => {
+   const records = load();
+   const current = records.find(item => item.key === key && !item.deleted);
+   if (!current) { api.toast('该视频已删除'); return; }
+   if (blocked()) return;
+   if (current.name !== asset.name || current.videoId !== asset.videoId || (!both && (current.production || current.syncDueAt))) {
+    api.toast('视频信息已变化，请重新确认删除'); return;
+   }
+   const remaining = records.filter(item => item.key !== key);
+   // Prevent the old one-row demo migration from restoring a deliberately removed sample.
+   if (key === examples[0].key) remaining.push({key,deleted:true});
+   try { storeRecords(remaining); }
+   catch { api.toast('视频删除失败，请重试'); return; }
+   refreshSync();
+   releaseFiles(current,remaining);
+   window.dispatchEvent(new CustomEvent('template-catalog-change'));
+   api.toast(both ? '视频已从测试环境和生产环境删除' : '视频已删除');
+  });
+ }
+ function rowActions(asset, choosing) {
+  const action = (label, name, cls = 'link') => btn(label, name, cls,
+   `data-video-key="${esc(asset.key)}" aria-label="${label} ${esc(asset.name)}"`);
+  const edit = action('编辑','edit');
+  return choosing ? edit : `<div class="video-row-actions">${action('下载','download')}${edit}${action('删除','delete','link red')}</div>`;
  }
  function syncStatus(asset) {
   if (asset.syncDueAt) return '<span class="video-sync-status working">同步中</span>';
@@ -382,17 +456,17 @@
   const start = btn('同步生产环境','sync-start','blue');
   const controls = `<span role="status">已选 <b>0</b> 项</span>${btn('取消','sync-cancel')}${btn('同步','sync-confirm','blue','disabled')}`;
   container.innerHTML = `<div class="video-page-heading"><h2>视频文件</h2></div>
-   ${productionView ? '' : `<div class="video-toolbar">${btn('上传资源包','package')}${btn('新增视频文件','new','blue')}
+   ${productionView ? '' : `<div class="video-toolbar">${btn('上传配置文件','package')}${btn('新增视频文件','new','blue')}
     <div class="video-sync-actions">${choosing ? controls : start}</div></div>`}
    <table class="admin-table video-files-table" aria-label="视频文件列表">
-    <colgroup>${choosing ? '<col style="width:48px">' : ''}<col><col><col style="width:22%"><col style="width:12%"><col style="width:13%">${productionView ? '' : '<col style="width:172px"><col style="width:76px">'}</colgroup>
+    <colgroup>${choosing ? '<col style="width:48px">' : ''}<col><col><col style="width:22%"><col style="width:12%"><col style="width:13%">${productionView ? '' : `<col style="width:172px"><col style="width:${choosing ? 76 : 142}px">`}</colgroup>
     <thead><tr>${choosing ? '<th class="video-sync-check"><input type="checkbox" aria-label="全选"></th>' : ''}<th>视频名称</th><th>视频 ID</th><th>视频文件</th><th>用户上传图片</th><th>模板使用状态</th>${productionView ? '' : `<th class="video-marked">同步状态${mark('批量同步生产环境，显示同步状态和完成时间')}</th><th>操作</th>`}</tr></thead>
     <tbody>${items.length ? items.map(asset => `<tr>
      ${choosing ? `<td class="video-sync-check"><input type="checkbox" aria-label="选择 ${esc(asset.name)} ${esc(asset.videoId)}" value="${esc(asset.key)}" ${asset.syncDueAt ? 'disabled' : selection.has(asset.key) ? 'checked' : ''}></td>` : ''}
      <td>${esc(asset.name)}</td><td>${esc(asset.videoId) || '—'}</td>
      <td><div class="video-list-preview"><span>${esc(asset.fileName)}</span></div></td>
      <td>${range(asset)}</td><td>${occupied(asset.key) ? '已使用' : '未使用'}</td>
-     ${productionView ? '' : `<td>${syncStatus(asset)}</td><td>${btn('编辑','edit','link',`data-video-key="${esc(asset.key)}" aria-label="编辑 ${esc(asset.name)}"`)}</td>`}</tr>`).join('') : `<tr><td colspan="${productionView ? 5 : choosing ? 8 : 7}">暂无视频文件</td></tr>`}</tbody>
+     ${productionView ? '' : `<td>${syncStatus(asset)}</td><td>${rowActions(asset,choosing)}</td>`}</tr>`).join('') : `<tr><td colspan="${productionView ? 5 : choosing ? 8 : 7}">暂无视频文件</td></tr>`}</tbody>
    </table>`;
   const table = container.querySelector('.video-files-table');
   refreshList = () => {
@@ -423,9 +497,11 @@
    const button = event.target.closest('[data-video-action]');
    if (!button || button.disabled) return;
    const action = button.dataset.videoAction;
-   if (action === 'package') openPackage();
+   if (action === 'package') openConfigUpload();
    if (action === 'new') openForm();
    if (action === 'edit') openForm(button.dataset.videoKey);
+   if (action === 'download') downloadResource(button.dataset.videoKey);
+   if (action === 'delete') deleteVideo(button.dataset.videoKey,occupied);
    if (action === 'sync-start') renderList(container,occupied,new Set());
    if (action === 'sync-cancel') renderList(container,occupied);
    if (action === 'sync-confirm' && selection?.size) {
@@ -540,5 +616,5 @@
   renderPage();
   renderPreview();
  }
- window.VIDEO_FILES = {get, available, legacy, mark, range, media, hydrate, renderList, picker};
+ window.VIDEO_FILES = {get, available, legacy, mark, range, media, hydrate, renderList, picker, refreshList:() => refreshList?.()};
 })();

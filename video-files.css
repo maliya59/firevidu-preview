@@ -6,6 +6,8 @@
 .video-toolbar{flex-wrap:wrap}
 .video-files-table th,.video-files-table td,.video-options th,.video-options td{text-align:left;overflow-wrap:anywhere;padding-inline:10px}
 .video-files-table th:nth-last-child(2) .video-change-dot{right:12px}
+.video-row-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.video-row-actions .admin-btn.link{padding:0}
 .video-list-preview{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
 .video-list-preview video{width:42%;max-width:105px;flex:none;height:64px;border-radius:5px;background:#26262a}
 #admin-view:has(.video-file-form,.video-package-drop){min-height:0}
