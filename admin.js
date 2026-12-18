@@ -19,7 +19,7 @@ function toast(message){root?.querySelector('.admin-toast')?.remove();const d=do
 function mount(el){root=el;root.classList.add('admin-replica');root.innerHTML=`<aside class="admin-side"><div class="admin-logo"><span>⚙</span>管理系统</div><nav class="admin-menu" aria-label="后台菜单"></nav><div class="admin-side-bottom">☷</div></aside><header class="admin-top"><button data-admin-action="collapse" aria-label="隐藏侧栏">☷</button><span class="admin-breadcrumb">模版管理</span><div class="right"><button class="admin-theme" aria-label="切换到暗色模式" data-admin-action="theme"></button><span>Hello, 周卓</span></div></header><main class="admin-main"><div class="admin-card" id="admin-content"></div></main>`;content=root.querySelector('#admin-content');root.addEventListener('click',handle);new MutationObserver(updateEntryButtons).observe(root,{childList:true,subtree:true});renderMenu();go(current);return root;}
 function renderMenu(){
  const menu=root.querySelector('.admin-menu');
- const nativeItem=s=>{const children=extraScreens.filter(child=>!child.hidden&&child.parent===s.key),selected=s.key===current||children.some(child=>child.key===current);return `<div class="admin-native-menu-group"><button data-admin-go="${s.key}" class="${selected?'active':''}" ${help('进入'+s.title+'页面')}><span class="admin-icon">${icon(s.icon)}</span>${s.title}${s.key==='video-files'?window.VIDEO_FILES.mark('新增视频文件入口'):''}</button>${children.length?`<div class="admin-secondary-menu" role="group" aria-label="${esc(s.title)}二级菜单">${children.map(child=>`<button data-admin-go="${child.key}" class="${child.key===current?'active':''}"><span aria-hidden="true">└</span>${esc(child.title)}</button>`).join('')}</div>`:''}</div>`;};
+ const nativeItem=s=>{const children=extraScreens.filter(child=>!child.hidden&&child.parent===s.key),selected=s.key===current||children.some(child=>child.key===current);return `<div class="admin-native-menu-group"><button data-admin-go="${s.key}" class="${selected?'active':''}" ${help('进入'+s.title+'页面')}><span class="admin-icon">${icon(s.icon)}</span>${s.title}${s.key==='video-files'?window.VIDEO_FILES.mark('新增资源文件和批量同步'):''}</button>${children.length?`<div class="admin-secondary-menu" role="group" aria-label="${esc(s.title)}二级菜单">${children.map(child=>`<button data-admin-go="${child.key}" class="${child.key===current?'active':''}"><span aria-hidden="true">└</span>${esc(child.title)}</button>`).join('')}</div>`:''}</div>`;};
  const extraItem=s=>{
   const children=extraScreens.filter(child=>!child.hidden&&child.parent===s.key),selected=s.key===current||children.some(child=>child.key===current);
   return `<div class="admin-extra-menu-group"><button data-admin-go="${s.key}" class="${selected?'active':''}" style="background:${selected?'#e5e5e5':'#f7f7f7'};color:#555" ${help('进入'+s.title+'页面')}><span class="admin-icon">□</span>${esc(s.title)}</button>${children.length?`<div class="admin-secondary-menu" role="group" aria-label="${esc(s.title)}二级菜单">${children.map(child=>`<button data-admin-go="${child.key}" class="${child.key===current?'active':''}" ${help('进入'+s.title+'下的'+child.title+'二级页面')}><span aria-hidden="true">└</span>${esc(child.title)}</button>`).join('')}</div>`:''}</div>`;
@@ -53,8 +53,7 @@ function videoEditBody(row){
  const asset=videoAsset(row), r=templateWithVideo(row);
  const auxiliaryCategory=name=>`<label><input type="checkbox" name="video-aux-category" value="${name}" ${r.auxiliaryCategories?.includes(name)?'checked':''}>${name}</label>`;
  return `<h3>发布前预览</h3><div class="admin-form admin-video-form">
- <section class="admin-form-box video-source-fields video-marked">
-  ${window.VIDEO_FILES.mark('视频资料从视频文件带入')}
+ <section class="admin-form-box video-source-fields">
   <h3>视频资料</h3>
   <div class="admin-form-row"><label for="template-video-name">模板名称</label><input id="template-video-name" readonly value="${esc(r.name)}"></div>
   <div class="admin-form-row"><label>视频文件</label><div class="grow">${window.VIDEO_FILES.media(asset)}<span>${esc(asset?.fileName||'原视频未保存')}</span></div></div>
@@ -150,7 +149,7 @@ function renderVideoCreate(){
  content.innerHTML=`<h2>创建模板</h2><div class="admin-create-inset">
   <div class="admin-step-card"><div class="admin-create-step ${createStep===2?'':'active'}"><span>01</span><b>选择视频</b></div><div class="admin-create-step ${createStep===2?'active':''}"><span>02</span><b>填写配置并创建</b></div></div>
   <section class="admin-create-upload"><h3>模板类型</h3>${createTypeChoices()}
-  <section class="video-picker video-marked"></section>
+  <section class="video-picker"></section>
   <div class="admin-create-footer">${btn('下一步，填写表单','create-next','blue')}</div></section>${templateDraftBox()}</div>`;
  const next=content.querySelector('[data-admin-action=create-next]');
  next.disabled=!available;
