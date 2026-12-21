@@ -31,45 +31,34 @@
         <div class="legend"><span><i class="i-new"></i>新增</span><span><i class="i-change"></i>修改</span></div>
       </div>
 
-      <section class="module" data-tags="backend app new change">
-        <div class="module-head"><div><h2>一、广告配置与播放</h2><p>后台在现有广告配置页增加字段，App 按配置触发广告</p></div><div class="module-meta"><span class="tag tag-new">后台 · 新增</span><span class="tag tag-change">App · 修改</span></div></div>
+      <section class="module" data-tags="backend new">
+        <div class="module-head"><div><h2>一、后台广告配置</h2><p>沿用现有广告配置页，只增加新用户选项和可编辑上限字段</p></div><div class="module-meta"><span class="tag tag-new">后台 · 新增</span></div></div>
         <div class="work-grid">
           <article class="work-card" data-kind="new">
             <div class="work-card-head"><strong>新增 · 后台广告配置</strong><span>使用现有后台截图标注新增位置</span></div>
             <div class="work-card-body">
               <div class="real-shot admin-shot">
                 <img src="文档/assets/v2-inventory/admin-12-01.jpg" alt="后台广告配置原始界面">
-                <span class="hotspot" style="left:18%;top:16%;width:28%;height:8%"><b>1</b></span>
-                <span class="hotspot" style="left:68%;top:22%;width:23%;height:11%"><b>2</b></span>
-                <span class="hotspot" style="left:22%;top:55%;width:36%;height:11%"><b>3</b></span>
+                <span class="hotspot" style="left:24%;top:16%;width:22%;height:8%"><b>1</b></span>
+                <span class="hotspot" style="left:67%;top:22%;width:25%;height:11%"><b>2</b></span>
+                <span class="hotspot" style="left:22%;top:55%;width:40%;height:11%"><b>3</b></span>
               </div>
-              <div class="image-caption">原始截图：后台广告配置页。圈线位置为开发需要在现有页面上增加或扩展的区域。</div>
+              <div class="image-caption">原始截图：后台广告配置页。圈线位置为开发需要在现有页面上增加或修改的字段。</div>
             </div>
           </article>
-          <aside class="explain-panel"><h3>新增字段解释</h3><p>不另造一套后台样式，直接在现有广告配置页面增加以下配置能力。</p><table class="explain-table"><thead><tr><th>编号</th><th>新增位置</th><th>功能解释</th></tr></thead><tbody>
-            <tr><td>1</td><td>广告位配置</td><td>沿用现有广告位列表，补充开屏、插页、激励、横幅、原生等广告位的独立配置入口。</td></tr>
-            <tr><td>2</td><td>广告次数上限</td><td>增加一个通用的每日展示次数上限字段，三种身份配置共用同一个上限。</td></tr>
-            <tr><td>3</td><td>身份 / 配置选择</td><td>后台可按普通用户、会员、新用户选择对应广告配置。新用户按设备识别，具体设备识别方案由研发确认。</td></tr>
+          <aside class="explain-panel"><h3>新增字段解释</h3><p>不另造一套后台样式，普通用户、会员、新用户沿用同一配置结构。</p><table class="explain-table"><thead><tr><th>编号</th><th>新增位置</th><th>功能解释</th></tr></thead><tbody>
+            <tr><td>1</td><td>新用户广告配置</td><td>在普通广告配置、会员广告配置旁增加“新用户广告配置”选项。选择后，其他广告位字段与前两项保持一致。</td></tr>
+            <tr><td>2</td><td>广告最大显示次数</td><td>左侧字段名称保持不变，右侧改为可编辑输入框，默认值为 100。普通用户、会员、新用户可分别修改并保存。</td></tr>
+            <tr><td>3</td><td>新用户时长</td><td>仅新用户配置多出这一项，单位为分钟，支持手动调整并保存。普通用户和会员不增加该字段。</td></tr>
           </tbody></table></aside>
-        </div>
-        <div class="section-divider"></div>
-        <div class="work-grid">
-          <article class="work-card" data-kind="change"><div class="work-card-head"><strong>修改 · App 广告触发流程</strong><span>原型原始截图 + 流程箭头</span></div><div class="work-card-body"><div class="shot-row three">
-            <div class="shot-item"><div class="shot-title">开屏</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/splash.jpg" alt="开屏广告原始界面"><span class="hotspot" style="left:8%;top:9%;width:84%;height:84%"><b>1</b></span></div><div class="shot-note"><b>1</b>冷启动开屏按后台上限展示。回前台开屏从退到后台开始计时，至少 3 秒才判断。</div></div>
-            <div class="flow-arrow">→</div>
-            <div class="shot-item"><div class="shot-title">插页广告</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/interstitial.jpg" alt="插页广告原始界面"><span class="hotspot" style="left:9%;top:9%;width:82%;height:84%"><b>2</b></span></div><div class="shot-note"><b>2</b>图片模板制作流程保留插页广告步骤，插页后进入生成中。</div></div>
-            <div class="flow-arrow">→</div>
-            <div class="shot-item"><div class="shot-title">生成中</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/creating.jpg" alt="生成中原始界面"><span class="hotspot" style="left:9%;top:58%;width:82%;height:25%"><b>3</b></span></div><div class="shot-note"><b>3</b>生成中预留激励广告位置，连续两条时第二条自动播放。中途退出不保留本轮进度。</div></div>
-          </div></div></article>
-          <aside class="explain-panel"><h3>修改位置解释</h3><p>三张图均来自原型仓库。箭头表示用户实际操作顺序。</p><table class="explain-table"><thead><tr><th>编号</th><th>原型位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>开屏广告</td><td>冷启动和回前台分别按后台配置计次。印度时间每天 0 点重置，按设备、按广告位累计，登录和切换账号延续当天次数。</td></tr><tr><td>2</td><td>模板详情 / 开始制作</td><td>插页广告后增加“生成中”步骤，再进入制作完成。无素材或实际加载失败时提示加载失败。</td></tr><tr><td>3</td><td>正在制作</td><td>生成中显示原生广告位置。连续激励广告一条播完自动播第二条，退出后下次从第一条重新观看。</td></tr></tbody></table></aside>
         </div>
       </section>
 
       <section class="module" data-tags="app change">
         <div class="module-head"><div><h2>二、保存、去水印与壁纸设置</h2><p>直接使用保存链路原始截图，标出自动抵扣和扣券时机</p></div><div class="module-meta"><span class="tag tag-change">App · 修改</span></div></div>
         <div class="work-grid"><article class="work-card"><div class="work-card-head"><strong>修改前 → 修改后 · 自动抵扣</strong><span>旧界面和新逻辑对应同一原型页面</span></div><div class="work-card-body"><div class="shot-row two">
-          <div class="shot-item"><div class="shot-title">修改前 · 保存确认</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/image-uhd-before.jpg" alt="高清保存确认原始界面"><span class="hotspot" style="left:9%;top:66%;width:82%;height:23%"><b>1</b></span></div><div class="shot-note"><b>1</b>当前页面中的手动选券、专用券等控件是需要调整的区域。</div></div>
-          <div class="shot-item"><div class="shot-title">现有原始界面 · 保存结果</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/save-image.jpg" alt="保存结果原始界面"><span class="hotspot" style="left:9%;top:70%;width:82%;height:18%"><b>2</b></span></div><div class="shot-note"><b>2</b>以保存成功为扣券条件。保存成功才扣除实际使用的券，保存失败不扣券。</div></div>
+          <div class="shot-item"><div class="shot-title">现有原始界面 · 保存弹窗</div><div class="real-shot phone-shot"><img src="文档/assets/v2-inventory/app-05-02.jpg" alt="保存弹窗原始界面"><span class="hotspot" style="left:9%;top:66%;width:82%;height:23%"><b>1</b></span></div><div class="shot-note"><b>1</b>这是现有的底部保存弹窗，圈出需要调整的手动选券区域。</div></div>
+          <div class="shot-item"><div class="shot-title">现有原始界面 · 制作完成</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/complete.jpg" alt="制作完成原始界面"><span class="hotspot" style="left:9%;top:70%;width:82%;height:18%"><b>2</b></span></div><div class="shot-note"><b>2</b>以保存成功为扣券条件。保存成功才扣除实际使用的券，保存失败不扣券。</div></div>
         </div></div></article><aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>保存 / 去水印 / 设置壁纸</td><td>删除手动选择券张数和去水印专用券入口，统一走免广告券自动抵扣。</td></tr><tr><td>2</td><td>保存结果</td><td>以后端返回“保存成功”为准扣券。返回保存失败时不扣券。</td></tr><tr><td>3</td><td>激励广告</td><td>连续两条广告按一轮播放，一条结束自动播放第二条。第二条退出不保留进度，下次从第一条重新观看。</td></tr></tbody></table></aside></div>
       </section>
 
