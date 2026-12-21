@@ -161,3 +161,4 @@
   :is(#coupon-rule-note,#invite-rule-note,#vip-wallpaper-rule-note,#wallpaper-history-rule-note){flex:none;width:min(375px,100%)}
   .coupon-rule-pointer{display:none}
 }
+.requirements-link { color: #4e59cf !important; border-color: #bfc6ff !important; background: #f1f2ff !important; }
