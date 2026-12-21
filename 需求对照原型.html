@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FireVidu · 需求对照原型</title>
-  <link rel="stylesheet" href="需求对照原型.css?v=1cffd3a41096">
+  <link rel="stylesheet" href="需求对照原型.css?v=afe7d66b1743">
 </head>
 <body class="requirement-page">
   <div class="requirement-shell">
@@ -47,24 +47,27 @@
                   <div class="compare-label new-label">新界面 · 新用户配置</div>
                   <div class="backend-new-shot" aria-label="新版后台广告配置界面">
                     <div class="backend-shot-head"><strong>广告配置</strong><span>41 个广告场景</span></div>
-                    <div class="backend-tabs"><span>普通广告配置</span><span>会员广告配置</span><span class="active new-change"><b>1</b>新用户广告配置</span></div>
+                    <div class="backend-plan-tabs"><span class="active plan-change"><b>1</b>方案 A</span><span>方案 B</span></div>
+                    <div class="backend-plan-note">当前编辑：方案 A　·　方案 B 可单独配置并保存，互不覆盖</div>
+                    <div class="backend-tabs"><span>普通广告配置</span><span>会员广告配置</span><span class="active new-change"><b>2</b>新用户广告配置</span></div>
                     <div class="backend-hint">按页面路径分别配置，选择新用户后，其他广告位配置与普通用户、会员保持一致。</div>
-                    <div class="backend-limit new-change"><b>2</b><label>广告最大显示次数</label><input value="100" aria-label="广告最大显示次数"><button>保存</button></div>
+                    <div class="backend-limit new-change"><b>3</b><label>广告最大显示次数</label><input value="100" aria-label="广告最大显示次数"><button>保存</button></div>
                     <div class="backend-table-head"><span>广告位名称</span><span>广告类型</span><span>开关</span></div>
                     <div class="backend-row"><span>启动应用－开屏广告</span><span>开屏广告</span><span>开启</span></div>
                     <div class="backend-row"><span>应用回前台－开屏广告</span><span>开屏广告</span><span>开启</span></div>
                     <div class="backend-row"><span>首页－底部横幅广告</span><span>横幅广告</span><span>开启</span></div>
-                    <div class="backend-duration new-change"><b>3</b><label>新用户时长</label><input value="30" aria-label="新用户时长"><span>分钟</span><button>保存</button><small>仅新用户配置显示，普通用户和会员不显示。</small></div>
+                    <div class="backend-duration new-change"><b>4</b><label>新用户时长</label><input value="30" aria-label="新用户时长"><span>分钟</span><button>保存</button><small>仅新用户配置显示，普通用户和会员不显示。</small></div>
                   </div>
                 </div>
               </div>
-              <div class="image-caption">左侧保留旧版原始界面，右侧为按需求补出的新界面。只标注真正变化的 3 个位置。</div>
+              <div class="image-caption">左侧保留旧版原始界面，右侧为按需求补出的新界面。只标注真正变化的 4 个位置。</div>
             </div>
           </article>
           <aside class="explain-panel"><h3>新增字段解释</h3><p>不另造一套后台样式，普通用户、会员、新用户沿用同一配置结构。</p><table class="explain-table"><thead><tr><th>编号</th><th>新增位置</th><th>功能解释</th></tr></thead><tbody>
-            <tr><td>1</td><td>新用户广告配置</td><td>在普通广告配置、会员广告配置旁增加“新用户广告配置”选项。选择后，其他广告位字段与前两项保持一致。</td></tr>
-            <tr><td>2</td><td>广告最大显示次数</td><td>左侧字段名称保持不变，右侧改为可编辑输入框，默认值为 100。普通用户、会员、新用户可分别修改并保存。</td></tr>
-            <tr><td>3</td><td>新用户时长</td><td>仅新用户配置多出这一项，单位为分钟，支持手动调整并保存。普通用户和会员不增加该字段。</td></tr>
+            <tr><td>1</td><td>方案 A / 方案 B</td><td>在身份配置之上增加方案层。方案 A 和方案 B 各自保存一套广告配置，切换方案后下面字段保持不变但数据独立。</td></tr>
+            <tr><td>2</td><td>新用户广告配置</td><td>在普通广告配置、会员广告配置旁增加“新用户广告配置”选项。选择后，其他广告位字段与前两项保持一致。</td></tr>
+            <tr><td>3</td><td>广告最大显示次数</td><td>左侧字段名称保持不变，右侧改为可编辑输入框，默认值为 100。普通用户、会员、新用户可分别修改并保存。</td></tr>
+            <tr><td>4</td><td>新用户时长</td><td>仅新用户配置多出这一项，单位为分钟，支持手动调整并保存。普通用户和会员不增加该字段。</td></tr>
           </tbody></table></aside>
         </div>
       </section>
