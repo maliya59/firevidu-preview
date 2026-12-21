@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FireVidu · 需求对照原型</title>
-  <link rel="stylesheet" href="需求对照原型.css?v=5a83d6500b00">
+  <link rel="stylesheet" href="需求对照原型.css?v=eb2e270a7178">
 </head>
 <body class="requirement-page">
   <div class="requirement-shell">
     <header class="requirement-topbar">
       <div class="requirement-brand">
         <h1>FireVidu · 需求对照原型</h1>
-        <p>四项开发需求的新增界面、旧新对照和字段说明</p>
+        <p>基于原型仓库中的原始界面截图，叠加需求标注。截图本身不重绘。</p>
       </div>
       <div class="requirement-actions">
         <a class="requirement-link" href="index.html">返回主原型</a>
@@ -27,81 +27,68 @@
 
     <main class="requirement-content">
       <div class="requirement-intro">
-        <div><strong>阅读方式</strong><span>　新增界面直接标“新增”，修改界面左侧为旧状态、右侧为新状态。红圈和箭头对应右侧字段解释编号。</span></div>
-        <div class="legend"><span><i class="i-new"></i>新增字段</span><span><i class="i-change"></i>修改位置</span></div>
+        <div><strong>阅读方式</strong><span>　页面中的界面均为原型原始截图。红框、编号和箭头只用于指出新增字段或修改位置，右侧表格解释对应功能。</span></div>
+        <div class="legend"><span><i class="i-new"></i>新增</span><span><i class="i-change"></i>修改</span></div>
       </div>
 
       <section class="module" data-tags="backend app new change">
-        <div class="module-head"><div><h2>一、广告配置与播放</h2><p>后台新增配置界面，App 修改广告触发流程</p></div><div class="module-meta"><span class="tag tag-new">后台 · 新增</span><span class="tag tag-change">App · 修改</span></div></div>
+        <div class="module-head"><div><h2>一、广告配置与播放</h2><p>后台在现有广告配置页增加字段，App 按配置触发广告</p></div><div class="module-meta"><span class="tag tag-new">后台 · 新增</span><span class="tag tag-change">App · 修改</span></div></div>
         <div class="work-grid">
           <article class="work-card" data-kind="new">
-            <div class="work-card-head"><strong>新增 · 后台广告配置</strong><span>广告配置 → 新增页签</span></div>
+            <div class="work-card-head"><strong>新增 · 后台广告配置</strong><span>使用现有后台截图标注新增位置</span></div>
             <div class="work-card-body">
-              <div class="admin-mock">
-                <aside class="admin-side"><strong>广告配置</strong><div>普通广告配置</div><div>会员广告配置</div><div class="active">新用户广告配置</div><div>广告次数配置</div></aside>
-                <div class="admin-main">
-                  <div class="mock-tabs"><span>普通广告配置</span><span>会员广告配置</span><span class="annotated"><b class="field-number">1</b>新用户广告配置</span><span class="annotated"><b class="field-number">2</b>广告次数配置</span></div>
-                  <div class="config-grid">
-                    <div class="config-field annotated"><b class="field-number">3</b><div class="label">广告位名称</div><div class="value">回前台开屏</div></div>
-                    <div class="config-field annotated"><b class="field-number">4</b><div class="label">广告类型</div><div class="value">开屏广告</div></div>
-                    <div class="config-field annotated"><b class="field-number">5</b><div class="label">开启状态</div><div class="value">已开启</div></div>
-                    <div class="config-field annotated new-limit"><b class="field-number">6</b><div class="label">每日上限（次）</div><div class="value">50 次</div><small>普通、会员、新用户共用该上限</small></div>
-                  </div>
-                  <div class="mock-note annotated"><b class="field-number">7</b><strong>新用户策略：</strong>首次使用后的前 30 分钟使用新用户配置，满 30 分钟后切换普通配置。<br><b class="field-number">8</b><strong>计次规则：</strong>按设备和广告位累计，印度时间每天 00:00 重置。</div>
-                </div>
+              <div class="real-shot admin-shot">
+                <img src="文档/assets/v2-inventory/admin-12-01.jpg" alt="后台广告配置原始界面">
+                <span class="hotspot" style="left:18%;top:16%;width:28%;height:8%"><b>1</b></span>
+                <span class="hotspot" style="left:68%;top:22%;width:23%;height:11%"><b>2</b></span>
+                <span class="hotspot" style="left:22%;top:55%;width:36%;height:11%"><b>3</b></span>
               </div>
+              <div class="image-caption">原始截图：后台广告配置页。圈线位置为开发需要在现有页面上增加或扩展的区域。</div>
             </div>
           </article>
-          <aside class="explain-panel"><h3>新增字段解释</h3><p>后台新增两个页签，广告次数上限作为通用配置字段。</p><table class="explain-table"><thead><tr><th>编号</th><th>字段 / 控件</th><th>功能解释</th></tr></thead><tbody>
-            <tr><td>1</td><td>新用户广告配置</td><td>按设备首次使用后的前 30 分钟启用。</td></tr>
-            <tr><td>2</td><td>广告次数配置</td><td>集中填写各广告位每日展示上限。</td></tr>
-            <tr><td>3</td><td>广告位名称</td><td>选择需要配置的广告位置。</td></tr>
-            <tr><td>4</td><td>广告类型</td><td>区分开屏、插页、激励、横幅、原生等类型。</td></tr>
-            <tr><td>5</td><td>开启状态</td><td>控制广告位是否参与展示。</td></tr>
-            <tr><td>6</td><td>每日上限</td><td>普通、会员、新用户共用同一个广告位上限。</td></tr>
-            <tr><td>7</td><td>新用户策略</td><td>前 30 分钟使用新用户配置，之后切换普通配置。</td></tr>
-            <tr><td>8</td><td>计次规则</td><td>按设备和广告位累计，印度时间 0 点清零。</td></tr>
+          <aside class="explain-panel"><h3>新增字段解释</h3><p>不另造一套后台样式，直接在现有广告配置页面增加以下配置能力。</p><table class="explain-table"><thead><tr><th>编号</th><th>新增位置</th><th>功能解释</th></tr></thead><tbody>
+            <tr><td>1</td><td>广告位配置</td><td>沿用现有广告位列表，补充开屏、插页、激励、横幅、原生等广告位的独立配置入口。</td></tr>
+            <tr><td>2</td><td>广告次数上限</td><td>增加一个通用的每日展示次数上限字段，三种身份配置共用同一个上限。</td></tr>
+            <tr><td>3</td><td>身份 / 配置选择</td><td>后台可按普通用户、会员、新用户选择对应广告配置。新用户按设备识别，具体设备识别方案由研发确认。</td></tr>
           </tbody></table></aside>
         </div>
         <div class="section-divider"></div>
         <div class="work-grid">
-          <article class="work-card" data-kind="change"><div class="work-card-head"><strong>修改 · App 广告触发流程</strong><span>旧界面 → 新界面</span></div><div class="work-card-body"><div class="flow-compare">
-            <div class="flow-panel old"><h4>修改前</h4><div class="flow-step annotated change-outline"><b class="field-number change">1</b>回到前台：后台停留满 3 分钟才判断开屏</div><div class="flow-step">上传照片 → 点击开始制作 → 直接生成</div><div class="flow-step">生成中没有预加载说明</div></div>
+          <article class="work-card" data-kind="change"><div class="work-card-head"><strong>修改 · App 广告触发流程</strong><span>原型原始截图 + 流程箭头</span></div><div class="work-card-body"><div class="shot-row three">
+            <div class="shot-item"><div class="shot-title">开屏</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/splash.jpg" alt="开屏广告原始界面"><span class="hotspot" style="left:8%;top:9%;width:84%;height:84%"><b>1</b></span></div><div class="shot-note"><b>1</b>冷启动开屏按后台上限展示。回前台开屏从退到后台开始计时，至少 3 秒才判断。</div></div>
             <div class="flow-arrow">→</div>
-            <div class="flow-panel new"><h4>修改后</h4><div class="flow-step annotated change-outline"><b class="field-number change">1</b>离开前台开始计时：满 3 秒判断，未满 3 秒跳过</div><div class="flow-step annotated change-outline"><b class="field-number change">2</b>上传照片 → 预加载插页 → 点击开始制作展示 → 关闭后生成</div><div class="flow-step annotated change-outline"><b class="field-number change">3</b>生成中预加载 2 条激励广告，缓存 1 小时</div><div class="flow-callout annotated change-outline"><b class="field-number change">4</b>达到上限、加载失败或无素材：提示“广告加载失败”，不解锁、不扣券。</div></div>
+            <div class="shot-item"><div class="shot-title">插页广告</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/interstitial.jpg" alt="插页广告原始界面"><span class="hotspot" style="left:9%;top:9%;width:82%;height:84%"><b>2</b></span></div><div class="shot-note"><b>2</b>图片模板制作流程保留插页广告步骤，插页后进入生成中。</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="shot-item"><div class="shot-title">生成中</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/creating.jpg" alt="生成中原始界面"><span class="hotspot" style="left:9%;top:58%;width:82%;height:25%"><b>3</b></span></div><div class="shot-note"><b>3</b>生成中预留激励广告位置，连续两条时第二条自动播放。中途退出不保留本轮进度。</div></div>
           </div></div></article>
-          <aside class="explain-panel"><h3>修改位置解释</h3><p>红圈对应新流程中的实际变化，箭头表示从旧流程切换到新流程。</p><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>回前台开屏</td><td>从 3 分钟改为 3 秒判断，每台设备每天最多 50 次。</td></tr><tr><td>2</td><td>图片模板制作</td><td>上传时预加载插页，点击开始制作后展示。</td></tr><tr><td>3</td><td>正在制作</td><td>预加载 2 条激励广告，保存时播放抵扣后的剩余条数。</td></tr><tr><td>4</td><td>广告异常</td><td>统一提示广告加载失败，不解锁、不扣券。</td></tr></tbody></table></aside>
+          <aside class="explain-panel"><h3>修改位置解释</h3><p>三张图均来自原型仓库。箭头表示用户实际操作顺序。</p><table class="explain-table"><thead><tr><th>编号</th><th>原型位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>开屏广告</td><td>冷启动和回前台分别按后台配置计次。印度时间每天 0 点重置，按设备、按广告位累计，登录和切换账号延续当天次数。</td></tr><tr><td>2</td><td>模板详情 / 开始制作</td><td>插页广告后增加“生成中”步骤，再进入制作完成。无素材或实际加载失败时提示加载失败。</td></tr><tr><td>3</td><td>正在制作</td><td>生成中显示原生广告位置。连续激励广告一条播完自动播第二条，退出后下次从第一条重新观看。</td></tr></tbody></table></aside>
         </div>
       </section>
 
       <section class="module" data-tags="app change">
-        <div class="module-head"><div><h2>二、保存、去水印与壁纸设置</h2><p>移除手动选券，改为自动抵扣，成功后再扣券</p></div><div class="module-meta"><span class="tag tag-change">App · 修改</span></div></div>
-        <div class="work-grid">
-          <article class="work-card"><div class="work-card-head"><strong>修改前 → 修改后 · 自动抵扣</strong><span>保存 / 去水印 / 壁纸设置共用</span></div><div class="work-card-body"><div class="flow-compare">
-            <div class="coupon-modal"><h4>修改前 · 手动选券</h4><div class="sub">超清保存　需要解锁 2 次广告权益</div><div class="coupon-choice annotated change-outline"><b class="field-number change">1</b><span>0 张</span><span>1 张</span><span>2 张</span></div><div class="flow-step annotated change-outline"><b class="field-number change">2</b>已选择 2 张通用券</div><button class="mock-button">继续解锁</button></div>
-            <div class="flow-arrow">→</div>
-            <div class="coupon-modal"><h4>修改后 · 自动抵扣</h4><div class="sub">超清保存　需要解锁 2 次广告权益</div><div class="auto-result annotated change-outline"><b class="field-number change">3</b><strong>自动使用 1 张免广告券</strong><p>还需观看 1 条视频</p></div><div class="success-note annotated change-outline"><b class="field-number change">4</b>保存成功后扣除实际使用的券，取消、失败或广告中断不扣券。</div><button class="mock-button">确认保存</button></div>
-          </div><p class="compare-caption">圈选位置表示删除或新增的控件。两条激励广告连续播放，第二条中途退出时本轮进度清零。</p></div></article>
-          <aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>券张数选择</td><td>删除 0 / 1 / 2 张手动选择。</td></tr><tr><td>2</td><td>继续解锁</td><td>删除重复确认和“继续解锁”按钮。</td></tr><tr><td>3</td><td>自动抵扣提示</td><td>优先使用最早到期的免广告券，券不足时提示还需观看的条数。</td></tr><tr><td>4</td><td>扣券时机</td><td>保存或壁纸设置成功后，才扣除实际抵扣张数。</td></tr></tbody></table></aside>
-        </div>
+        <div class="module-head"><div><h2>二、保存、去水印与壁纸设置</h2><p>直接使用保存链路原始截图，标出自动抵扣和扣券时机</p></div><div class="module-meta"><span class="tag tag-change">App · 修改</span></div></div>
+        <div class="work-grid"><article class="work-card"><div class="work-card-head"><strong>修改前 → 修改后 · 自动抵扣</strong><span>旧界面和新逻辑对应同一原型页面</span></div><div class="work-card-body"><div class="shot-row two">
+          <div class="shot-item"><div class="shot-title">修改前 · 保存确认</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/image-uhd-before.jpg" alt="高清保存确认原始界面"><span class="hotspot" style="left:9%;top:66%;width:82%;height:23%"><b>1</b></span></div><div class="shot-note"><b>1</b>当前页面中的手动选券、专用券等控件是需要调整的区域。</div></div>
+          <div class="shot-item"><div class="shot-title">现有原始界面 · 保存结果</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/save-image.jpg" alt="保存结果原始界面"><span class="hotspot" style="left:9%;top:70%;width:82%;height:18%"><b>2</b></span></div><div class="shot-note"><b>2</b>以保存成功为扣券条件。保存成功才扣除实际使用的券，保存失败不扣券。</div></div>
+        </div></div></article><aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>保存 / 去水印 / 设置壁纸</td><td>删除手动选择券张数和去水印专用券入口，统一走免广告券自动抵扣。</td></tr><tr><td>2</td><td>保存结果</td><td>以后端返回“保存成功”为准扣券。返回保存失败时不扣券。</td></tr><tr><td>3</td><td>激励广告</td><td>连续两条广告按一轮播放，一条结束自动播放第二条。第二条退出不保留进度，下次从第一条重新观看。</td></tr></tbody></table></aside></div>
       </section>
 
       <section class="module" data-tags="backend app change">
-        <div class="module-head"><div><h2>三、券账户与邀请奖励</h2><p>删除专用券账户，统一使用免广告券</p></div><div class="module-meta"><span class="tag tag-change">后台 · 修改</span><span class="tag tag-change">App · 修改</span></div></div>
-        <div class="work-grid">
-          <article class="work-card"><div class="work-card-head"><strong>后台 · 用户券记录</strong><span>修改前 → 修改后</span></div><div class="work-card-body"><div class="record-compare"><div class="record-panel"><h4>修改前</h4><div class="record-row"><span>用户 ID</span><span>账号 001</span><span>正常</span></div><div class="record-row"><span>账户类型</span><span>普通用户</span><span>—</span></div><div class="record-row annotated change-outline"><b class="field-number change">1</b><span>可用通用券</span><span>3 张</span></div><div class="record-row annotated change-outline"><b class="field-number change">2</b><span>可用去水印券</span><span>1 张</span></div></div><div class="record-panel"><h4>修改后</h4><div class="record-row"><span>用户 ID</span><span>账号 001</span><span>正常</span></div><div class="record-row"><span>账户类型</span><span>普通用户</span><span>—</span></div><div class="record-row annotated change-outline"><b class="field-number change">1</b><span>可用免广告券</span><span>4 张</span></div><div class="record-row"><span>去水印用途</span><span>从免广告券扣除</span><span class="status-pill green">保留</span></div></div></div></div></article>
-          <aside class="explain-panel"><h3>后台字段解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>券名称</td><td>“通用券”统一改为“免广告券”，会员价格配置和流水同步修改。</td></tr><tr><td>2</td><td>去水印专用券</td><td>删除专用券筛选、列表和独立余额，保留去水印用途。</td></tr></tbody></table><div class="section-divider"></div><h3>App 字段解释</h3><table class="explain-table"><tbody><tr><td>3</td><td>我的 / 我的券</td><td>移除专用券卡和独立余额，只显示免广告券。</td></tr><tr><td>4</td><td>邀请有礼</td><td>绑定成功并占用计奖名额时，邀请人获得 1 张免广告券。</td></tr><tr><td>5</td><td>好友首次高清保存</td><td>好友看完激励广告并保存成功后获得 1 张，纯用券保存不触发奖励。</td></tr></tbody></table></aside>
-        </div>
-        <div class="section-divider"></div>
-        <div class="work-card"><div class="work-card-head"><strong>App · 我的券与邀请有礼</strong><span>修改前 → 修改后</span></div><div class="work-card-body"><div class="record-compare"><div class="record-panel"><h4>修改前</h4><div class="record-row"><div class="avatar"></div><div>免广告券<small>可抵广告</small></div><span>3 张</span></div><div class="record-row annotated change-outline"><b class="field-number change">3</b><div class="avatar"></div><div>去水印专用券<small>仅用于去水印</small></div><span>1 张</span></div><div class="record-row"><span>邀请奖励</span><span>通用券</span><span>待发放</span></div></div><div class="record-panel"><h4>修改后</h4><div class="record-row annotated change-outline"><b class="field-number change">3</b><div class="avatar"></div><div>免广告券<small>保存、去水印、设置壁纸均可抵扣</small></div><span>4 张</span></div><div class="record-row"><span>邀请奖励</span><span>免广告券</span><span class="status-pill green">统一</span></div><div class="record-row annotated change-outline"><b class="field-number change">4</b><span>好友绑定成功</span><span>邀请人 +1 张</span></div><div class="record-row annotated change-outline"><b class="field-number change">5</b><span>首次广告高清保存成功</span><span>好友 +1 张</span></div></div></div></div></div>
+        <div class="module-head"><div><h2>三、券账户与邀请奖励</h2><p>沿用原型中的优惠券和奖励截图，标出券种统一和奖励触发点</p></div><div class="module-meta"><span class="tag tag-change">后台 · 修改</span><span class="tag tag-change">App · 修改</span></div></div>
+        <div class="work-grid"><article class="work-card"><div class="work-card-head"><strong>App · 我的券 / 邀请奖励</strong><span>使用原始截图，不重绘页面</span></div><div class="work-card-body"><div class="shot-row two">
+          <div class="shot-item"><div class="shot-title">现有优惠券界面</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/new-coupons.jpg" alt="我的优惠券原始界面"><span class="hotspot" style="left:8%;top:30%;width:84%;height:39%"><b>1</b></span></div><div class="shot-note"><b>1</b>圈出当前通用券和去水印专用券并列的区域。</div></div>
+          <div class="shot-item"><div class="shot-title">现有原始界面 · 奖励状态</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/coupon-reward-after.jpg" alt="优惠券奖励原始界面"><span class="hotspot" style="left:8%;top:24%;width:84%;height:40%"><b>2</b></span></div><div class="shot-note"><b>2</b>邀请奖励统一发放免广告券，好友完成首次广告高清保存且保存成功后触发。</div></div>
+        </div></div>
+        <div class="backend-shot-row"><div class="shot-item"><div class="shot-title">后台 · 用户券记录原始界面</div><div class="real-shot admin-shot compact-admin"><img src="文档/assets/v2-inventory/admin-03-01.jpg" alt="后台用户券记录原始界面"><span class="hotspot" style="left:30%;top:28%;width:55%;height:16%"><b>3</b></span></div></div><div class="shot-item"><div class="shot-title">后台 · 邀请关系查询原始界面</div><div class="real-shot admin-shot compact-admin"><img src="文档/assets/v2-inventory/admin-04-01.jpg" alt="后台邀请关系查询原始界面"><span class="hotspot" style="left:32%;top:30%;width:54%;height:16%"><b>4</b></span></div></div></div>
+        <div class="image-caption">后台截图同样来自现有原型，仅叠加标注需要修改的字段。</div></div></article><aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>我的券</td><td>删除去水印专用券的独立账户和展示，统一显示免广告券。</td></tr><tr><td>2</td><td>邀请奖励</td><td>绑定成功并满足计奖条件时，邀请人获得 1 张免广告券。好友首次完成广告高清保存且保存成功后，好友和邀请人各获得 1 张。</td></tr><tr><td>3</td><td>后台券记录</td><td>后台用户券记录保留统一券余额、来源和扣除流水，去水印作为使用场景记录。</td></tr><tr><td>4</td><td>后台邀请关系</td><td>保留邀请人、被邀请人、绑定时间、奖励发放状态等查询字段。</td></tr></tbody></table></aside></div>
       </section>
 
       <section class="module" data-tags="app backend change">
-        <div class="module-head"><div><h2>四、作品历史与清理</h2><p>作品按保存成功日计算有效期，权益按单个作品记录</p></div><div class="module-meta"><span class="tag tag-new">App · 新增</span><span class="tag tag-change">App · 修改</span><span class="tag tag-info">后台 · 无新增页面</span></div></div>
-        <div class="work-grid">
-          <article class="work-card"><div class="work-card-head"><strong>App · 我的创作 / 壁纸记录</strong><span>修改前 → 修改后</span></div><div class="work-card-body"><div class="record-compare"><div class="record-panel"><h4>修改前</h4><div class="record-row"><div class="avatar"></div><div>作品名称<small>模板类型：视频模板</small></div><span class="status-pill">可查看</span></div><div class="record-row"><div class="avatar"></div><div>作品名称<small>模板类型：图片模板</small></div><span class="status-pill">可查看</span></div><div class="rights"><span>高清</span><span>超清</span><span>去水印</span></div></div><div class="record-panel"><h4>修改后</h4><div class="record-row annotated change-outline"><b class="field-number change">1</b><div class="avatar"></div><div>作品名称<small>保存成功：第 1 天 · 剩余 30 天</small></div><span class="status-pill green">31天内</span></div><div class="record-row annotated change-outline"><b class="field-number change">2</b><div class="avatar"></div><div>作品名称<small>服务端获取</small></div><span class="status-pill red">已过期</span></div><div class="rights annotated change-outline"><b class="field-number change">3</b><span class="active">高清已解锁</span><span>超清未解锁</span><span>去水印未解锁</span></div><div class="expiry">作品已过期，需要重新生成</div></div></div></div></article>
-          <aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>修改位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>有效期展示</td><td>保存或壁纸设置成功当天算第 1 天，列表展示 31 天。</td></tr><tr><td>2</td><td>过期提示</td><td>从服务端获取超期作品时提示“作品已过期，需要重新生成”。</td></tr><tr><td>3</td><td>权益记录</td><td>按单个作品分别记录高清、超清、去水印权益，同一作品在有效期内可复用。</td></tr></tbody></table><div class="section-divider"></div><div class="no-page-note"><strong>后台</strong><span>无需新增清理页面。服务端保留 32 天后清理作品记录、生成文件和对应解锁权益。用户手机本地已保存的文件不受影响。</span></div></aside>
-        </div>
+        <div class="module-head"><div><h2>四、作品历史与清理</h2><p>直接使用我的创作和壁纸记录原始截图，说明有效期及权益记录</p></div><div class="module-meta"><span class="tag tag-change">App · 修改</span><span class="tag tag-info">后台 · 规则</span></div></div>
+        <div class="work-grid"><article class="work-card"><div class="work-card-head"><strong>App · 我的创作 / 壁纸记录</strong><span>原始截图对照</span></div><div class="work-card-body"><div class="shot-row two">
+          <div class="shot-item"><div class="shot-title">我的创作</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/works.jpg" alt="我的创作原始界面"><span class="hotspot" style="left:8%;top:34%;width:84%;height:49%"><b>1</b></span></div><div class="shot-note"><b>1</b>作品列表需要展示服务端保存记录和单个作品权益状态。</div></div>
+          <div class="shot-item"><div class="shot-title">壁纸记录详情</div><div class="real-shot phone-shot"><img src="assets/ad-placement-guides/new-wallpaper-history-detail.jpg" alt="壁纸记录详情原始界面"><span class="hotspot" style="left:8%;top:35%;width:84%;height:49%"><b>2</b></span></div><div class="shot-note"><b>2</b>按单个作品记录高清、超清、去水印等解锁权益和有效期。</div></div>
+        </div></div></article><aside class="explain-panel"><h3>修改位置解释</h3><table class="explain-table"><thead><tr><th>编号</th><th>原型位置</th><th>修改后的功能</th></tr></thead><tbody><tr><td>1</td><td>我的创作</td><td>有效期按保存成功日计算，作品记录从服务端获取并展示剩余有效期。</td></tr><tr><td>2</td><td>壁纸记录详情</td><td>同步展示单个作品的解锁权益。服务端清理作品时同步删除对应解锁权益记录。</td></tr><tr><td>3</td><td>后台清理</td><td>后台只清理服务端作品和记录，用户手机本地已保存的文件不删除。</td></tr></tbody></table><div class="section-divider"></div><div class="no-page-note"><strong>说明</strong><span>本模块不新增独立后台页面，沿用现有作品管理和记录页面增加状态字段。</span></div></aside></div>
       </section>
     </main>
   </div>
