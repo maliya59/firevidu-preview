@@ -126,6 +126,18 @@ body.requirement-page {
   border-radius: 10px;
   pointer-events: none;
 }
+.annotated.change-outline::before {
+  content: "↗";
+  position: absolute;
+  top: -24px;
+  right: 4px;
+  z-index: 5;
+  color: var(--change);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
 .annotation-arrow {
   position: absolute;
   width: 42px;
