@@ -239,7 +239,9 @@
 .home-refresh-demo.is-ready .home-refresh-orbit,
 .home-refresh-demo.is-ready .home-refresh-orbit-glow{opacity:.48}
 .home-refresh-demo.is-ready .home-refresh-visual{transform:translateY(16px) scale(1)}
-.home-refresh-demo.is-refreshing .home-refresh-visual{transform:translateY(16px) scale(1);animation:homeRefreshStarTurn 1.2s linear infinite}
+.home-refresh-demo.is-refreshing .home-refresh-visual{transform:translateY(16px) scale(1)}
+.home-refresh-star-group{transform-box:fill-box;transform-origin:center}
+.home-refresh-demo.is-refreshing .home-refresh-star-group{animation:homeRefreshStarWobble 1.2s ease-in-out infinite}
 .home-refresh-demo.is-refreshing .home-refresh-orbit-group{animation:homeRefreshOrbitBreath 1.2s ease-in-out infinite}
 .home-refresh-demo.is-refreshing .home-refresh-orbit,
 .home-refresh-demo.is-refreshing .home-refresh-orbit-glow{opacity:.42}
@@ -247,9 +249,9 @@
 .home-refresh-demo.is-complete .home-refresh-visual{animation:homeRefreshComplete 260ms ease forwards}
 .home-refresh-demo.is-complete .home-refresh-label{opacity:1}
 .home-refresh-demo.is-settling .home-refresh-visual{transition:transform 180ms ease,opacity 180ms ease}
-@keyframes homeRefreshStarTurn{
-  from{transform:translateY(16px) scale(1) rotate(0deg)}
-  to{transform:translateY(16px) scale(1) rotate(360deg)}
+@keyframes homeRefreshStarWobble{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(15deg)}
 }
 @keyframes homeRefreshOrbitBreath{
   0%,100%{transform:scale(.96);opacity:.72}

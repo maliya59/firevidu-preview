@@ -32,8 +32,10 @@ window.HOME_REFRESH_SCRIPT_LOADED=true;
             <ellipse class="home-refresh-orbit-glow" cx="60" cy="50" rx="51" ry="17" transform="rotate(-25 60 50)"/>
             <ellipse class="home-refresh-orbit" cx="60" cy="50" rx="51" ry="17" transform="rotate(-25 60 50)"/>
           </g>
-          <path class="home-refresh-star-glow" d="M60 9 C64 28 72 37 101 50 C72 53 64 63 60 91 C56 63 48 53 19 50 C48 37 56 28 60 9 Z"/>
-          <path class="home-refresh-star" d="M60 9 C64 28 72 37 101 50 C72 53 64 63 60 91 C56 63 48 53 19 50 C48 37 56 28 60 9 Z"/>
+          <g class="home-refresh-star-group">
+            <path class="home-refresh-star-glow" d="M60 9 C64 28 72 37 101 50 C72 53 64 63 60 91 C56 63 48 53 19 50 C48 37 56 28 60 9 Z"/>
+            <path class="home-refresh-star" d="M60 9 C64 28 72 37 101 50 C72 53 64 63 60 91 C56 63 48 53 19 50 C48 37 56 28 60 9 Z"/>
+          </g>
         </svg>
       </div>
       <span class="home-refresh-label">下拉刷新</span>
