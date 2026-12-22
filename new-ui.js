@@ -436,6 +436,7 @@ function enhance(k,root){
  if(['profile','profile-in'].includes(k))profileLayout(root,k);
  if(k==='home')grayButton(root,'邀请有礼',273,48,86,28,()=>go('new-invite'));
  if(['home','works','empty','profile','profile-in'].includes(k))addNavigation(root,k);
+ if(k==='home')window.installHomeRefresh?.(root);
  if(k==='complete'&&state.type!=='video'){
   const label=find(k,'模板名称');if(label){setText(root,label,'问题反馈');const meaning='登录后反馈本次刚制作完成的结果。未登录先显示Google登录；取消登录会留在本次结果页。已有作品详情没有此入口。',textNode=node(root,label.id);if(textNode){textNode.setAttribute('data-help-title','问题反馈');textNode.setAttribute('data-help',meaning);}const button=region(root,k,'问题反馈',label.x,label.y,label.w,label.h,()=>gotoFeedback(k));button.classList.add('native-feedback-hit');button.setAttribute('data-help-title','问题反馈');button.setAttribute('data-help',meaning);}
  }

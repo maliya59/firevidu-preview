@@ -1,9 +1,9 @@
 /* 顶部版本选择器：只切换本机原型地址，不提交任何线上请求。 */
 (()=>{'use strict';
- const currentVersion='V2.6.3';
+ const currentVersion='V2.6.4';
  const shareUrl='https://maliya59.github.io/firevidu-preview/';
  const localVersions=[
-  {label:'V2.6.3 当前本地版',url:'http://127.0.0.1:8786/index.html',port:'8786'},
+  {label:'V2.6.4 当前本地版',url:'http://127.0.0.1:8786/index.html',port:'8786'},
   {label:'V2.6.2 本地版',url:'http://127.0.0.1:8788/index.html',port:'8788'},
   {label:'V2.6.1 本地版',url:'http://127.0.0.1:8787/index.html',port:'8787'},
   {label:'V1 本地版',url:'http://127.0.0.1:8784/index.html',port:'8784'},
